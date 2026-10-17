@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería | Astro</title>
+  <link rel="stylesheet" href="../css/stile.css">
+   <link rel="icon" type="image/x-icon" href="../imagen/2.png">
+</head>
+<body>
+
+<header>
+   <img src="../imagen/2.png" alt="Astro" class="logo">
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tienda.html">Shop</a>
+    <a href="cita.html">Appointment</a>
+    <a href="membresia.html">Membership</a>
+    <a href="contacto.html">Contact</a>
+    <a href="galeria.html">Gallery</a>
+  </nav>
+</header>
+
+<section class="section">
+  <h1>Galería</h1>
+
+  <div class="filters">
+    <button class="btn" onclick="filtrarGaleria('all')">Todos</button>
+    <button class="btn" onclick="filtrarGaleria('fade')">Fade</button>
+    <button class="btn" onclick="filtrarGaleria('beard')">Barba</button>
+    <button class="btn" onclick="filtrarGaleria('classic')">Clásicos</button>
+  </div>
+
+  <div class="gallery-grid">
+    <img src="../imagen/rubio.jpg" data-cat="fade" alt="Fade moderno">
+    <img src="../imagen/Eladio.jpg" data-cat="beard" alt="Barba">
+    <img src="../imagen/shampoo.jpg" data-cat="classic" alt="Corte clásico">
+    <img src="../imagen/espejo.jpg" data-cat="fade" alt="Fade con diseño">
+   <img src="../imagen/download%20(5).jpg" data-cat="beard" alt="Barba completa">
+    <img src="../imagen/Papi%20Ela%20🤍.jpg" data-cat="classic" alt="Corte tradicional">
+  </div>
+</section>
+
+<footer>
+  © 2025 Barbería Astro
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

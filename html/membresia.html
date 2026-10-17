@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Membresía | Astro</title>
+  <link rel="stylesheet" href="../css/stile.css">
+  <link rel="icon" type="image/x-icon" href="../imagen/2.png">
+</head>
+<body>
+
+<header>
+   <img src="../imagen/2.png" alt="Astro" class="logo">
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tienda.html">Shop</a>
+    <a href="cita.html">Appointment</a>
+    <a href="membresia.html">Membership</a>
+    <a href="contacto.html">Contact</a>
+    <a href="galeria.html">Gallery</a>
+   
+  </nav>
+</header>
+
+<section class="section">
+  <h1>Planes de Membresía</h1>
+  <p>Únete y obtén descuentos exclusivos en servicios y productos.</p>
+
+  <div class="grid">
+    <div class="plan">
+      <h2>Basic</h2>
+      <p>$15/mes</p>
+      <p>5% de descuento en cortes.</p>
+      <button class="btn" onclick="seleccionarPlan('Basic')">Unirme</button>
+    </div>
+
+    <div class="plan">
+      <h2>Gold</h2>
+      <p>$30/mes</p>
+      <p>10% de descuento + facial gratis al mes.</p>
+      <button class="btn" onclick="seleccionarPlan('Gold')">Unirme</button>
+    </div>
+
+    <div class="plan">
+      <h2>Premium</h2>
+      <p>$50/mes</p>
+      <p>15% de descuento + 2 productos gratis.</p>
+      <button class="btn" onclick="seleccionarPlan('Premium')">Unirme</button>
+    </div>
+  </div>
+
+  <form id="formMembresia" class="form-card">
+    <h2>Registrar membresía</h2>
+
+    <label for="memNombre">Nombre completo</label>
+    <input type="text" id="memNombre" name="memNombre" placeholder="Escribe tu nombre completo" required>
+
+    <label for="memTelefono">Teléfono</label>
+    <input type="tel" id="memTelefono" name="memTelefono" placeholder="Escribe tu teléfono" required>
+
+    <label for="memPlan">Plan</label>
+    <input type="text" id="memPlan" name="memPlan" placeholder="Selecciona un plan arriba" title="Plan seleccionado" required readonly>
+
+    <button class="btn" type="submit">Confirmar membresía</button>
+  </form>
+</section>
+
+<footer>
+  © 2025 Barbería Astro
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

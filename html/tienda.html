@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda | Astro</title>
+  <link rel="stylesheet" href="../css/stile.css">
+   <link rel="icon" type="image/x-icon" href="../imagen/2.png">
+</head>
+<body>
+
+<header>
+   <img src="../imagen/2.png" alt="Astro" class="logo">
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tienda.html">Shop</a>
+    <a href="cita.html">Appointment</a>
+    <a href="membresia.html">Membership</a>
+    <a href="contacto.html">Contact</a>
+    <a href="galeria.html">Gallery</a>
+    <a href="signin.html">Sign In</a>
+  </nav>
+</header>
+
+<section class="section">
+  <h1>Nuestros Productos</h1>
+  <p class="shop-subtitle">Explora nuestros productos premium para cuidado personal.</p>
+
+  <div class="shop-grid">
+
+    <!-- PRODUCT 1 -->
+    <div class="product hover-card">
+      <div class="card-3d">
+        <img src="../imagen/maquina.jpg" alt="Feather Razor">
+      </div>
+
+      <div class="product-info">
+        <h2>Feather Razor</h2>
+        <p>$15.00</p>
+        <button class="btn" onclick="addToCart('Feather Razor', 15)">
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+    <!-- PRODUCT 2 -->
+    <div class="product hover-card">
+      <div class="card-3d">
+        <img src="../imagen/wax.jpg" alt="Wax Bowl">
+      </div>
+
+      <div class="product-info">
+        <h2>Wax Bowl</h2>
+        <p>$5.00</p>
+        <button class="btn" onclick="addToCart('Wax Bowl', 5)">
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+    <!-- PRODUCT 3 -->
+    <div class="product hover-card">
+      <div class="card-3d">
+        <img src="../imagen/tijeras.jpg" alt="Tijeras de barbero">
+      </div>
+
+      <div class="product-info">
+        <h2>Tijeras de barbero</h2>
+        <p>$8.00</p>
+        <button class="btn" onclick="addToCart('Tijeras de barbero', 8)">
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CARRITO -->
+  <div class="cart-box">
+    <h2> Carrito</h2>
+
+    <ul id="cartList"></ul>
+
+    <p class="cart-total">
+      <strong>Total: $<span id="total">0.00</span></strong>
+    </p>
+
+    <input
+      type="text"
+      id="clienteOrden"
+      name="clienteOrden"
+      placeholder="Tu nombre"
+      aria-label="Nombre del cliente"
+    >
+
+    <input
+      type="tel"
+      id="telefonoOrden"
+      name="telefonoOrden"
+      placeholder="Tu teléfono"
+      aria-label="Teléfono del cliente"
+    >
+
+    <div class="cart-buttons">
+      <button class="btn" onclick="enviarOrden()">Enviar orden</button>
+      <button class="btn secondary" onclick="vaciarCarrito()">Vaciar carrito</button>
+    </div>
+  </div>
+
+</section>
+
+<footer>
+  © 2025 Barbería Astro
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

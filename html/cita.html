@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservar Cita | Astro</title>
+  <link rel="stylesheet" href="../css/stile.css">
+   <link rel="icon" type="image/x-icon" href="../imagen/2.png">
+</head>
+<body>
+
+<header>
+  <img src="../imagen/2.png" alt="Astro" class="logo">
+  <nav>
+    <a href="home.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="tienda.html">Shop</a>
+    <a href="cita.html">Appointment</a>
+    <a href="membresia.html">Membership</a>
+    <a href="contacto.html">Contact</a>
+    <a href="galeria.html">Gallery</a>
+    
+  </nav>
+</header>
+
+<main class="form-container">
+  <form id="formCita" class="form-card">
+    <h1>Reservar una cita</h1>
+
+    <label for="nombre">Nombre completo</label>
+    <input type="text" id="nombre" name="nombre" placeholder="Escribe tu nombre completo" required>
+
+    <label for="telefono">Teléfono</label>
+    <input type="tel" id="telefono" name="telefono" placeholder="Escribe tu teléfono" required>
+
+    <label for="servicio">Servicio</label>
+    <select id="servicio" name="servicio" aria-label="Seleccione un servicio" required>
+      <option value="">Seleccione un servicio</option>
+      <option>Corte de Caballero - $25</option>
+      <option>Cejas - $3</option>
+      <option>Barba - $12</option>
+      <option>Facial - $18</option>
+      <option>Manicura - $25</option>
+      <option>Facial Básico - $35</option>
+      <option>Depilación de cejas - $12</option>
+      <option>Facial Dermabrasión - $60</option>
+    </select>
+
+    <label for="fecha">Fecha</label>
+    <input type="date" id="fecha" name="fecha" title="Seleccione la fecha de la cita" required>
+
+    <label for="hora">Hora</label>
+    <input type="time" id="hora" name="hora" title="Seleccione la hora de la cita" required>
+
+    <button type="submit" class="btn">Confirmar cita</button>
+  </form>
+
+  <section class="form-card">
+    <h2>Citas registradas</h2>
+    <div id="listaCitas"></div>
+  </section>
+</main>
+
+<footer>
+  © 2025 Barbería Astro
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
