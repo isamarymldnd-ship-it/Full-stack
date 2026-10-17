@@ -2,9 +2,13 @@
 
 ## Descripción del proyecto
 
-Astro Barbería es una aplicación web Full Stack desarrollada para una barbería. Su objetivo es facilitar la interacción entre los clientes y el negocio mediante una plataforma que permite consultar información, explorar productos, gestionar citas, solicitar membresías y enviar mensajes de contacto.
+Astro Barbería es un sistema web desarrollado como proyecto final del curso de Desarrollo Full Stack. Su propósito es facilitar la administración de servicios y productos de una barbería mediante una plataforma que integra distintas funciones para clientes y administradores.
 
-El proyecto integra una interfaz web con un servidor backend y una base de datos MongoDB Atlas.
+El sistema permite realizar registros de usuarios, gestionar citas, consultar productos, procesar órdenes y enviar solicitudes de membresías y mensajes de contacto. Para su desarrollo se implementó una arquitectura que conecta el frontend con un servidor backend y una base de datos MongoDB Atlas.
+
+## Objetivo
+
+Desarrollar una aplicación web funcional que integre tecnologías de frontend y backend, utilizando una API REST y una base de datos para almacenar y administrar información.
 
 ## Tecnologías utilizadas
 
@@ -16,167 +20,110 @@ El proyecto integra una interfaz web con un servidor backend y una base de datos
 **Backend**
 - Node.js
 - Express.js
-- MongoDB Atlas
 - Mongoose
-- JSON Web Token (JWT)
+- JWT
 - bcrypt
 
-**Herramientas de desarrollo**
+**Base de datos**
+- MongoDB Atlas
+
+**Herramientas**
 - Visual Studio Code
-- Git y GitHub
-- Validadores W3C de HTML y CSS
+- Git
+- GitHub
+- Validadores W3C
 
-## Funcionalidades principales
+## Funcionalidades del sistema
 
-### Registro e inicio de sesión
-- Registro de nuevos usuarios.
-- Inicio de sesión con correo electrónico y contraseña.
-- Contraseñas protegidas mediante bcrypt.
+El proyecto incluye las siguientes funcionalidades:
+
+- Registro e inicio de sesión de usuarios.
 - Autenticación mediante JWT.
-- Roles de usuario: cliente y administrador.
-
-### Gestión de citas
-- Creación de citas.
-- Consulta de citas.
-- Eliminación de citas.
-- Protección de rutas mediante autenticación.
-
-### Tienda
-- Visualización de productos.
-- Carrito de compras.
-- Creación de órdenes.
-- Consulta de órdenes.
-- Administración de productos mediante rutas protegidas.
-
-### Membresías
-- Formulario de solicitud de membresías.
-- Opciones Basic, Gold y Premium.
-- Almacenamiento de solicitudes en MongoDB Atlas.
-
-### Contacto
+- Control de acceso para clientes y administradores.
+- Creación, consulta y eliminación de citas.
+- Visualización y administración de productos.
+- Carrito de compras y registro de órdenes.
+- Solicitudes de membresías Basic, Gold y Premium.
 - Formulario de contacto.
-- Almacenamiento de mensajes en la base de datos.
-
-### Otras secciones
-- Página de inicio.
-- Información de la barbería.
-- Galería de imágenes.
+- Galería e información general de la barbería.
 
 ## Estructura del proyecto
 
-```text
-Full stack/
-├── backend/
-│   ├── config/
-│   ├── midleware/
-│   ├── models/
-│   ├── routes/
-│   ├── server.js
-│   ├── package.json
-│   └── package-lock.json
-├── css/
-│   └── stile.css
-├── html/
-│   ├── Home.html
-│   ├── about.html
-│   ├── app.js
-│   ├── cita.html
-│   ├── contacto.html
-│   ├── galeria.html
-│   ├── membresia.html
-│   ├── signin.html
-│   └── tienda.html
-├── imagen/
-├── .gitignore
-└── README.md
-```
+El código fuente está organizado en cuatro carpetas principales:
+
+- `backend/`: servidor, rutas, modelos, autenticación y conexión con la base de datos.
+- `html/`: páginas web y JavaScript del frontend.
+- `css/`: hoja de estilos.
+- `imagen/`: recursos gráficos utilizados en la aplicación.
 
 ## Instalación y ejecución
 
-### 1. Clonar el repositorio
+**1. Clonar el repositorio**
 
 ```bash
-git clone https://github.com/isamarymlnd-ship-it/Full-stack.git
-cd Full-stack
+git clone https://github.com/isamarymldnd-ship-it/Full-stack.git
 ```
 
-### 2. Instalar las dependencias del backend
+**2. Acceder al backend**
 
 ```bash
-cd backend
+cd Full-stack/backend
+```
+
+**3. Instalar las dependencias**
+
+```bash
 npm install
 ```
 
-### 3. Configurar las variables de entorno
+**4. Configurar las variables de entorno**
 
-Crear un archivo `.env` dentro de `backend` y configurar las siguientes variables:
+Crear un archivo `.env` dentro de la carpeta `backend` con la siguiente configuración:
 
 ```env
-MONGODB_URI=tu_cadena_de_conexion_mongodb
-JWT_SECRET=tu_clave_secreta_segura
+MONGODB_URI=tu_cadena_de_conexion
+JWT_SECRET=tu_clave_secreta
 PORT=3000
 ```
 
-**Importante:** El archivo `.env` contiene información confidencial y no debe publicarse en GitHub.
+Por razones de seguridad, las credenciales reales no se incluyen en el repositorio.
 
-### 4. Iniciar el servidor
+**5. Ejecutar el servidor**
 
 ```bash
 npm start
 ```
 
-El backend utiliza el puerto 3000 cuando se configura `PORT=3000`.
+**6. Acceder a la aplicación**
 
-### 5. Abrir el frontend
+Abrir `html/Home.html` en el navegador. Para utilizar las funciones conectadas a MongoDB Atlas, el backend debe permanecer en ejecución.
 
-Abrir el archivo `html/Home.html` en un navegador web.
+## Pruebas realizadas
 
-Para utilizar las funciones que dependen del backend, el servidor debe estar ejecutándose y la configuración de conexión del frontend debe coincidir con su dirección.
+Durante el desarrollo se realizaron pruebas para comprobar el funcionamiento de la aplicación, incluyendo:
 
-## API REST
-
-El backend incluye rutas para las siguientes operaciones:
-
-| Módulo | Función |
-|---|---|
-| Autenticación | Registro e inicio de sesión |
-| Citas | Crear, consultar y eliminar citas |
-| Productos | Consultar y administrar productos |
-| Órdenes | Crear y consultar órdenes |
-| Membresías | Registrar solicitudes de membresía |
-| Contacto | Recibir mensajes de contacto |
-
-Algunas operaciones requieren un token JWT y permisos de administrador.
-
-## Seguridad
-
-El proyecto implementa las siguientes medidas:
-
-- Protección de contraseñas mediante bcrypt.
-- Autenticación mediante JWT.
-- Control de acceso basado en roles.
-- Variables de entorno para información confidencial.
-- Exclusión de archivos sensibles mediante `.gitignore`.
-
-Estas medidas forman parte de la implementación académica y no representan una certificación de seguridad para producción.
-
-## Validación y pruebas
-
-Durante el desarrollo se realizaron pruebas de:
-
-- Validación de las ocho páginas HTML mediante W3C.
-- Validación de la hoja de estilos CSS mediante W3C.
-- Conexión del backend con MongoDB Atlas.
+- Conexión del servidor con MongoDB Atlas.
 - Registro e inicio de sesión.
-- Protección de rutas.
-- Operaciones de citas.
-- Registro de membresías y mensajes de contacto.
-- Operaciones relacionadas con productos y órdenes.
+- Validación de autenticación y permisos.
+- Operaciones relacionadas con citas, productos y órdenes.
+- Registro de solicitudes de membresías.
+- Almacenamiento de mensajes de contacto.
+- Validación de los archivos HTML y CSS mediante W3C.
 
-## Propósito académico
+Las pruebas permitieron identificar y corregir errores durante el proceso de implementación.
 
-Proyecto desarrollado como parte del aprendizaje de desarrollo web Full Stack, integrando frontend, backend, autenticación, API REST y base de datos NoSQL.
+## Conclusión
 
-## Estado del proyecto
+El desarrollo de Astro Barbería permitió integrar los conocimientos adquiridos sobre programación web, manejo de bases de datos, autenticación y desarrollo de API REST.
 
-Proyecto académico desarrollado y sometido a pruebas funcionales. Su publicación en GitHub forma parte de la preparación de la entrega final.
+El proyecto representa una aplicación práctica de las tecnologías Full Stack y demuestra la comunicación entre una interfaz web, un servidor y una base de datos.
+
+## Información del proyecto
+
+**Institución:** Universidad Interamericana de Puerto Rico
+
+**Curso:** Desarrollo Full Stack
+
+**Proyecto:** Astro Barbería
+
+**Tipo:** Proyecto final académico
