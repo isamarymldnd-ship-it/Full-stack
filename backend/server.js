@@ -138,4 +138,10 @@ async function startServer() {
     }
 }
 
-startServer();
+// Iniciar el servidor solamente cuando se ejecuta directamente con Node.js
+if (require.main === module) {
+    startServer();
+}
+
+// Exportar Express para utilizarlo en Netlify Functions
+module.exports = app;
