@@ -6,6 +6,8 @@ Astro Barbería es un sistema web desarrollado como proyecto final del curso de 
 
 El sistema permite realizar registros de usuarios, gestionar citas, consultar productos, procesar órdenes y enviar solicitudes de membresías y mensajes de contacto. Para su desarrollo se implementó una arquitectura que conecta el frontend con un servidor backend y una base de datos MongoDB Atlas.
 
+La aplicación se encuentra publicada en Netlify y puede accederse mediante el siguiente enlace: https://astro-barberia.netlify.app. El frontend se comunica con una API REST desarrollada con Node.js y Express, mientras que MongoDB Atlas permite almacenar la información del sistema. El acceso a la base de datos se configura mediante variables de entorno para evitar publicar credenciales privadas.
+
 ## Objetivo
 
 Desarrollar una aplicación web funcional que integre tecnologías de frontend y backend, utilizando una API REST y una base de datos para almacenar y administrar información.
@@ -32,6 +34,7 @@ Desarrollar una aplicación web funcional que integre tecnologías de frontend y
 - Git
 - GitHub
 - Validadores W3C
+- Netlify (alojamiento del frontend y funciones del backend)
 
 ## Funcionalidades del sistema
 
@@ -58,45 +61,67 @@ El código fuente está organizado en cuatro carpetas principales:
 
 ## Instalación y ejecución
 
+### Acceso a la aplicación publicada
+
+Astro Barbería está disponible en:
+
+https://astro-barberia.netlify.app
+
+La aplicación utiliza Netlify para publicar el frontend y ejecutar el backend mediante Netlify Functions. MongoDB Atlas se utiliza como base de datos.
+
+### Instalación local
+
 **1. Clonar el repositorio**
 
 ```bash
 git clone https://github.com/isamarymldnd-ship-it/Full-stack.git
 ```
 
-**2. Acceder al backend**
+**2. Acceder al proyecto**
 
 ```bash
-cd Full-stack/backend
+cd Full-stack
 ```
 
 **3. Instalar las dependencias**
 
 ```bash
 npm install
+cd backend
+npm install
 ```
 
 **4. Configurar las variables de entorno**
 
-Crear un archivo `.env` dentro de la carpeta `backend` con la siguiente configuración:
+Crear un archivo `.env` dentro de la carpeta `backend` con las siguientes variables:
 
-```env
+```dotenv
 MONGODB_URI=tu_cadena_de_conexion
 JWT_SECRET=tu_clave_secreta
 PORT=3000
 ```
 
-Por razones de seguridad, las credenciales reales no se incluyen en el repositorio.
+Las credenciales reales no se incluyen en GitHub por razones de seguridad.
 
-**5. Ejecutar el servidor**
+**5. Ejecutar el backend localmente**
+
+Desde la carpeta `backend`:
 
 ```bash
 npm start
 ```
 
-**6. Acceder a la aplicación**
+**6. Ejecutar la aplicación completa**
 
-Abrir `html/Home.html` en el navegador. Para utilizar las funciones conectadas a MongoDB Atlas, el backend debe permanecer en ejecución.
+Para reproducir el entorno de Netlify y utilizar las rutas `/api`, regresar a la carpeta principal y ejecutar:
+
+```bash
+npx netlify dev
+```
+
+La terminal mostrará la dirección local donde estará disponible la aplicación.
+
+**Nota:** Para utilizar la base de datos, MongoDB Atlas debe permitir la conexión desde el entorno correspondiente. El repositorio es privado y requiere autorización para clonarlo.
 
 ## Pruebas realizadas
 
