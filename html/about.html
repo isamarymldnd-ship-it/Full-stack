@@ -1,12 +1,201 @@
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sobre Nosotros | Astro</title>
+
+    <title>Nuestras Sucursales | Astro Barbería</title>
+
     <link rel="stylesheet" href="../css/stile.css">
     <link rel="icon" type="image/png" href="../imagen/2.png">
+
+    
+<style>
+    /* DISEÑO DE SUCURSALES ASTRO */
+
+    .sucursales-page {
+        background: #0a0a0a;
+        color: white;
+        min-height: 100vh;
+        padding: 110px 20px 80px;
+        text-align: center;
+        box-sizing: border-box;
+    }
+
+    .sucursales-page * {
+        box-sizing: border-box;
+    }
+
+    .sucursales-page h1 {
+        font-size: 38px;
+        color: #8855ff;
+        margin-bottom: 20px;
+    }
+
+    .sucursales-page .intro {
+        max-width: 800px;
+        margin: 0 auto 45px;
+        color: #cccccc;
+        line-height: 1.8;
+    }
+
+    /* TARJETAS */
+
+    .contenedor-sucursales {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 25px;
+        max-width: 1200px;
+        margin: auto;
+        align-items: stretch;
+    }
+
+    .tarjeta-sucursal {
+        background: #191919;
+        border: 1px solid #393939;
+        border-radius: 16px;
+        padding: 35px 25px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        color: white;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+
+        transition:
+            transform 0.3s ease,
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    /* EFECTO VIOLETA */
+
+    .tarjeta-sucursal:hover {
+        transform: translateY(-6px);
+        border-color: #8855ff;
+        box-shadow: 0 8px 25px rgba(136,85,255,0.18);
+    }
+
+    /* SUCURSAL PRINCIPAL */
+
+    .tarjeta-principal {
+        border-color: #6855ff;
+    }
+
+    .etiqueta-principal {
+        display: inline-block;
+        background: linear-gradient(
+            135deg,
+            #6855ff,
+            #8855ff
+        );
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+
+    /* TITULOS */
+
+    .tarjeta-sucursal h2 {
+        color: #a58aff;
+        font-size: 25px;
+        margin: 10px 0 15px;
+    }
+
+    .icono-localidad {
+        color: #8855ff;
+        font-size: 34px;
+        margin-bottom: 12px;
+    }
+
+    .ubicacion {
+        color: #aaaaaa;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .descripcion-sucursal {
+        color: #dddddd;
+        font-size: 15px;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+    .servicios-sucursal {
+        color: #a58aff;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    /* BOTON ESTILO MEMBRESIAS */
+
+    .acciones-sucursal {
+        width: 100%;
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .sucursales-page .btn-sucursal {
+        display: block;
+        width: 100%;
+        padding: 14px 18px;
+
+        background: linear-gradient(
+            135deg,
+            #6855ff,
+            #82b7ff
+        );
+
+        color: white;
+        text-decoration: none;
+        text-align: center;
+        font-weight: bold;
+        font-size: 15px;
+
+        border: none;
+        border-radius: 10px;
+
+        transition:
+            transform 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    .sucursales-page .btn-sucursal:hover {
+        transform: scale(1.03);
+        box-shadow: 0 0 18px rgba(104,85,255,0.4);
+    }
+
+    .sucursales-page .btn-sucursal:focus-visible {
+        outline: 3px solid #a58aff;
+        outline-offset: 3px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 900px) {
+        .contenedor-sucursales {
+            grid-template-columns: 1fr;
+            max-width: 470px;
+        }
+
+        .sucursales-page {
+            padding: 120px 15px 60px;
+        }
+
+        .tarjeta-sucursal {
+            padding: 30px 22px;
+        }
+    }
+</style>
+
 </head>
+
 <body>
 
 <header>
@@ -20,34 +209,137 @@
         <a href="membresia.html">Membership</a>
         <a href="contacto.html">Contact</a>
         <a href="galeria.html">Gallery</a>
-       
     </nav>
 </header>
 
-<section class="section about">
-    <div>
-      <img src="../imagen/Guapo%20-%20Rvphis.jpg" alt="Barbero Astro">
+<main class="sucursales-page">
+
+    <h1>Nuestras Sucursales</h1>
+
+    <p class="intro">
+        En Astro Barbería transformamos cada corte en una
+        experiencia única. Contamos con tres sucursales
+        en Puerto Rico donde ofrecemos calidad,
+        estilo y atención profesional.
+        Selecciona tu localidad y reserva tu cita.
+    </p>
+
+    <div class="contenedor-sucursales">
+
+        <!-- SUCURSAL FAJARDO -->
+
+        <article class="tarjeta-sucursal tarjeta-principal">
+
+            <span class="etiqueta-principal">
+                SUCURSAL PRINCIPAL
+            </span>
+
+            <div class="icono-localidad" aria-hidden="true">
+                ★
+            </div>
+
+            <h2>Astro Fajardo</h2>
+
+            <p class="ubicacion">
+                Fajardo, Puerto Rico
+            </p>
+
+            <p class="descripcion-sucursal">
+                Nuestra sucursal principal combina
+                experiencia, estilo y profesionalismo.
+                Ofrecemos cortes modernos, fades,
+                arreglo de barba y cuidado personal.
+            </p>
+
+            <p class="servicios-sucursal">
+                Basic | Pro | Premium
+            </p>
+
+            <div class="acciones-sucursal">
+                <a href="cita.html?sucursal=Fajardo"
+                   class="btn-sucursal">
+                    Reservar Cita
+                </a>
+            </div>
+
+        </article>
+
+        <!-- SUCURSAL PONCE -->
+
+        <article class="tarjeta-sucursal">
+
+            <div class="icono-localidad" aria-hidden="true">
+                ★
+            </div>
+
+            <h2>Astro Ponce</h2>
+
+            <p class="ubicacion">
+                Ponce, Puerto Rico
+            </p>
+
+            <p class="descripcion-sucursal">
+                En nuestra sucursal de Ponce
+                ofrecemos servicios de barbería
+                profesional, cortes clásicos,
+                fades modernos y cuidado personal
+                con la calidad que distingue a Astro.
+            </p>
+
+            <p class="servicios-sucursal">
+                Basic | Pro | Premium
+            </p>
+
+            <div class="acciones-sucursal">
+                <a href="cita.html?sucursal=Ponce"
+                   class="btn-sucursal">
+                    Reservar Cita
+                </a>
+            </div>
+
+        </article>
+
+        <!-- SUCURSAL MAYAGÜEZ -->
+
+        <article class="tarjeta-sucursal">
+
+            <div class="icono-localidad" aria-hidden="true">
+                ★
+            </div>
+
+            <h2>Astro Mayagüez</h2>
+
+            <p class="ubicacion">
+                Mayagüez, Puerto Rico
+            </p>
+
+            <p class="descripcion-sucursal">
+                Nuestra sucursal en Mayagüez
+                ofrece cortes de caballero,
+                estilos modernos, fades y
+                servicios de cuidado personal
+                en un ambiente profesional.
+            </p>
+
+            <p class="servicios-sucursal">
+                Basic | Pro | Premium
+            </p>
+
+            <div class="acciones-sucursal">
+                <a href="cita.html?sucursal=Mayag%C3%BCez"
+                   class="btn-sucursal">
+                    Reservar Cita
+                </a>
+            </div>
+
+        </article>
+
     </div>
 
-    <div>
-        <h1>Sobre Nosotros</h1>
-        <p>
-            En Astro transformamos cada corte en una obra de arte.
-            Nuestro equipo combina técnica, estilo y pasión para ofrecer
-            una experiencia profesional y moderna.
-        </p>
-
-        <p>
-            Nos especializamos en cortes clásicos, fades modernos,
-            barbería premium y cuidado personal para caballeros.
-        </p>
-
-        <a href="cita.html" class="btn">Reserva tu cita</a>
-    </div>
-</section>
+</main>
 
 <footer>
-    © 2025 Astro Barber Shop
+    © 2026 Astro Barber Shop
 </footer>
 
 </body>

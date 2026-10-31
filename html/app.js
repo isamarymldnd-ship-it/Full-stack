@@ -5,16 +5,101 @@ const API_URL = "/api";
 // ASTRO BARBERÍA - FUNCIONES GENERALES
 // ======================================
 
-function obtenerToken() {
-    return sessionStorage.getItem("token");
+// COMPROBAR EXPIRACIÓN DEL TOKEN
+function tokenNoExpirado(token) {
+    if (!token) return false;
+
+    try {
+        const base64 = token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+        const datos = JSON.parse(atob(base64));
+
+        return typeof datos.exp === "number" &&
+               datos.exp * 1000 > Date.now();
+    } catch {
+        return false;
+    }
 }
 
+// OBTENER TOKEN DE LA SESIÓN
+function obtenerToken() {
+    const tokenSesion = sessionStorage.getItem("token");
+
+    if (tokenNoExpirado(tokenSesion)) {
+        return tokenSesion;
+    }
+
+    sessionStorage.removeItem("token");
+
+    const tokenRecordado = localStorage.getItem("token");
+
+    if (tokenNoExpirado(tokenRecordado)) {
+        sessionStorage.setItem("token", tokenRecordado);
+        return tokenRecordado;
+    }
+
+    localStorage.removeItem("token");
+    return null;
+}
+
+// CERRAR SESIÓN
+function cerrarSesion() {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("usuario");
+    localStorage.removeItem("token");
+
+    window.location.replace("signin.html");
+}
+
+// CAMBIAR SIGN IN POR CERRAR SESIÓN
+function actualizarMenuSesion() {
+    const enlace = Array.from(
+        document.querySelectorAll("header nav a")
+    ).find(a =>
+        /(^|\/)signin\.html(?:[?#].*)?$/i.test(
+            a.getAttribute("href") || ""
+        )
+    );
+
+    if (!enlace || !obtenerToken()) return;
+
+    enlace.textContent = "Cerrar sesión";
+    enlace.href = "#";
+
+    enlace.addEventListener("click", event => {
+        event.preventDefault();
+        cerrarSesion();
+    });
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        actualizarMenuSesion
+    );
+} else {
+    actualizarMenuSesion();
+}
+
+// LEER RESPUESTAS DEL SERVIDOR
 async function leerRespuesta(respuesta) {
+    const tipo = respuesta.headers.get("content-type") || "";
+
+    if (!tipo.includes("application/json")) {
+        throw new Error(
+            `Error del servidor (HTTP ${respuesta.status}).`
+        );
+    }
+
     const datos = await respuesta.json();
 
     if (!respuesta.ok) {
         throw new Error(
-            datos.mensaje || "Ocurrió un error en el servidor."
+            datos.mensaje ||
+            datos.message ||
+            "Ocurrió un error en el servidor."
         );
     }
 
@@ -22,68 +107,245 @@ async function leerRespuesta(respuesta) {
 }
 
 // ======================================
-// CITAS
+// CITAS - SUCURSALES Y HORARIOS
 // ======================================
 
 const formCita = document.getElementById("formCita");
 const listaCitas = document.getElementById("listaCitas");
 
-// REGISTRAR CITA
+// FECHA Y HORA DE PUERTO RICO
+function obtenerHoraPR() {
+    const partes = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Puerto_Rico",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).formatToParts(new Date());
+
+    const valores = Object.fromEntries(
+        partes.map(p => [p.type, p.value])
+    );
+
+    return {
+        fecha: `${valores.year}-${valores.month}-${valores.day}`,
+        hora: `${valores.hour}:${valores.minute}`
+    };
+}
+
+// ======================================
+// FORMULARIO DE CITAS
+// ======================================
+
 if (formCita) {
-    formCita.addEventListener("submit", async function (event) {
-        event.preventDefault();
+    const campoSucursal =
+        document.getElementById("sucursal");
 
-        const token = obtenerToken();
+    const campoFecha =
+        document.getElementById("fecha");
 
-        if (!token) {
-            alert("Debes iniciar sesión para reservar una cita.");
+    const campoHora =
+        document.getElementById("hora");
+
+    const mensajeHorario =
+        document.getElementById("mensajeHorario");
+
+    const sucursalesValidas = [
+        "Fajardo",
+        "Ponce",
+        "Mayagüez"
+    ];
+
+    // SELECCIONAR SUCURSAL DESDE ABOUT US
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const desdeAbout = parametros.get("sucursal");
+
+    if (sucursalesValidas.includes(desdeAbout)) {
+        campoSucursal.value = desdeAbout;
+    }
+
+    // ACTUALIZAR HORAS DISPONIBLES
+    function actualizarHorarios() {
+        const ahora = obtenerHoraPR();
+        const horaAnterior = campoHora.value;
+
+        campoFecha.min = ahora.fecha;
+        campoHora.replaceChildren();
+
+        const inicial = document.createElement("option");
+        inicial.value = "";
+        inicial.textContent = "Seleccione una hora";
+
+        campoHora.appendChild(inicial);
+
+        if (mensajeHorario) {
+            mensajeHorario.textContent = "";
+        }
+
+        if (!campoFecha.value) return;
+
+        if (campoFecha.value < ahora.fecha) {
+            campoFecha.setCustomValidity(
+                "No puedes reservar fechas pasadas."
+            );
+            campoFecha.reportValidity();
             return;
         }
 
-        const nuevaCita = {
-            nombre: document.getElementById("nombre").value.trim(),
-            telefono: document.getElementById("telefono").value.trim(),
-            servicio: document.getElementById("servicio").value,
-            fecha: document.getElementById("fecha").value,
-            hora: document.getElementById("hora").value
-        };
+        campoFecha.setCustomValidity("");
 
-        const boton = formCita.querySelector(
-            'button[type="submit"]'
-        );
+        // HORARIO: 9 AM A 5 PM
+        for (let h = 9; h < 18; h++) {
+            const hora =
+                `${String(h).padStart(2, "0")}:00`;
 
-        if (boton) boton.disabled = true;
+            // NO MOSTRAR HORAS PASADAS
+            if (
+                campoFecha.value === ahora.fecha &&
+                hora <= ahora.hora
+            ) {
+                continue;
+            }
 
-        try {
-            const respuesta = await fetch(`${API_URL}/citas`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`
-                },
-                body: JSON.stringify(nuevaCita)
-            });
+            const opcion = document.createElement("option");
+            opcion.value = hora;
 
-            await leerRespuesta(respuesta);
+            const hora12 = h > 12 ? h - 12 : h;
+            const etiquetaHora = hora12 === 0 ? 12 : hora12;
+            const periodo = h < 12 ? "AM" : "PM";
 
-            alert("Cita registrada correctamente.");
-            formCita.reset();
+            opcion.textContent =
+                `${etiquetaHora}:00 ${periodo}`;
 
-            await cargarCitas();
-
-        } catch (error) {
-            console.error("Error registrando cita:", error);
-            alert(error.message);
-
-        } finally {
-            if (boton) boton.disabled = false;
+            campoHora.appendChild(opcion);
         }
-    });
+
+        // CONSERVAR HORA SI TODAVÍA ES VÁLIDA
+        if (
+            Array.from(campoHora.options)
+                .some(opcion => opcion.value === horaAnterior)
+        ) {
+            campoHora.value = horaAnterior;
+        }
+    }
+
+    campoFecha.addEventListener(
+        "change",
+        actualizarHorarios
+    );
+
+    campoFecha.addEventListener(
+        "focus",
+        actualizarHorarios
+    );
+
+    actualizarHorarios();
+
+    // ==================================
+    // REGISTRAR CITA
+    // ==================================
+
+    formCita.addEventListener(
+        "submit",
+        async function(event) {
+            event.preventDefault();
+
+            actualizarHorarios();
+
+            const token = obtenerToken();
+
+            if (!token) {
+                alert(
+                    "Debes iniciar sesión para reservar una cita."
+                );
+                return;
+            }
+
+            const nuevaCita = {
+                sucursal: campoSucursal.value,
+
+                nombre: document
+                    .getElementById("nombre")
+                    .value.trim(),
+
+                telefono: document
+                    .getElementById("telefono")
+                    .value.trim(),
+
+                servicio: document
+                    .getElementById("servicio")
+                    .value,
+
+                fecha: campoFecha.value,
+                hora: campoHora.value
+            };
+
+            if (
+                !nuevaCita.sucursal ||
+                !nuevaCita.nombre ||
+                !nuevaCita.telefono ||
+                !nuevaCita.servicio ||
+                !nuevaCita.fecha ||
+                !nuevaCita.hora
+            ) {
+                alert("Completa todos los campos.");
+                return;
+            }
+
+            const boton = formCita.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (boton) boton.disabled = true;
+
+            try {
+                const respuesta = await fetch(
+                    `${API_URL}/citas`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${token}`
+                        },
+                        body: JSON.stringify(nuevaCita)
+                    }
+                );
+
+                await leerRespuesta(respuesta);
+
+                alert("Cita registrada correctamente.");
+
+                formCita.reset();
+
+                if (sucursalesValidas.includes(desdeAbout)) {
+                    campoSucursal.value = desdeAbout;
+                }
+
+                actualizarHorarios();
+                await cargarCitas();
+
+            } catch (error) {
+                console.error("Error registrando cita:", error);
+                alert(error.message);
+
+            } finally {
+                if (boton) boton.disabled = false;
+            }
+        }
+    );
 
     cargarCitas();
 }
 
-// CONSULTAR CITAS
+// ======================================
+// CONSULTAR CITAS DEL USUARIO
+// ======================================
+
 async function cargarCitas() {
     if (!listaCitas) return;
 
@@ -96,12 +358,15 @@ async function cargarCitas() {
     }
 
     try {
-        const respuesta = await fetch(`${API_URL}/citas`, {
-            method: "GET",
-            headers: {
-                Authorization: `Bearer ${token}`
+        const respuesta = await fetch(
+            `${API_URL}/citas`,
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
             }
-        });
+        );
 
         const citas = await leerRespuesta(respuesta);
 
@@ -113,16 +378,18 @@ async function cargarCitas() {
             return;
         }
 
-        citas.forEach((cita) => {
+        citas.forEach(cita => {
             const item = document.createElement("div");
             item.className = "cita-item";
 
             const campos = [
+                ["Sucursal", cita.sucursal || "No asignada"],
                 ["Nombre", cita.nombre],
                 ["Teléfono", cita.telefono],
                 ["Servicio", cita.servicio],
                 ["Fecha", cita.fecha],
-                ["Hora", cita.hora]
+                ["Hora", cita.hora],
+                ["Estado", cita.estado || "pendiente"]
             ];
 
             campos.forEach(([etiqueta, valor]) => {
@@ -132,6 +399,7 @@ async function cargarCitas() {
                 titulo.textContent = `${etiqueta}: `;
 
                 parrafo.appendChild(titulo);
+
                 parrafo.appendChild(
                     document.createTextNode(String(valor ?? ""))
                 );
@@ -140,7 +408,6 @@ async function cargarCitas() {
             });
 
             const botonEliminar = document.createElement("button");
-
             botonEliminar.type = "button";
             botonEliminar.className = "btn secondary";
             botonEliminar.textContent = "Eliminar";
@@ -159,7 +426,10 @@ async function cargarCitas() {
     }
 }
 
+// ======================================
 // ELIMINAR CITA
+// ======================================
+
 async function eliminarCita(id) {
     const token = obtenerToken();
 
@@ -201,52 +471,69 @@ async function eliminarCita(id) {
 const contactForm = document.getElementById("contactForm");
 
 if (contactForm) {
-    contactForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
+    contactForm.addEventListener(
+        "submit",
+        async function(event) {
+            event.preventDefault();
 
-        const nombre = document.getElementById("contactNombre").value.trim();
-        const email = document.getElementById("contactEmail").value.trim();
-        const asunto = document.getElementById("contactAsunto").value;
-        const mensaje = document.getElementById("contactMensaje").value.trim();
+            const nombre = document
+                .getElementById("contactNombre")
+                .value.trim();
 
-        if (!nombre || !email || !asunto || !mensaje) {
-            alert("Completa todos los campos.");
-            return;
+            const email = document
+                .getElementById("contactEmail")
+                .value.trim();
+
+            const asunto = document
+                .getElementById("contactAsunto")
+                .value;
+
+            const mensaje = document
+                .getElementById("contactMensaje")
+                .value.trim();
+
+            if (!nombre || !email || !asunto || !mensaje) {
+                alert("Completa todos los campos.");
+                return;
+            }
+
+            const boton = contactForm.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (boton) boton.disabled = true;
+
+            try {
+                const respuesta = await fetch(
+                    `${API_URL}/contacto`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            nombre,
+                            email,
+                            asunto,
+                            mensaje
+                        })
+                    }
+                );
+
+                await leerRespuesta(respuesta);
+
+                alert("Mensaje enviado correctamente.");
+                contactForm.reset();
+
+            } catch (error) {
+                console.error("Error enviando contacto:", error);
+                alert(error.message);
+
+            } finally {
+                if (boton) boton.disabled = false;
+            }
         }
-
-        const boton = contactForm.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (boton) boton.disabled = true;
-
-        try {
-            const respuesta = await fetch(`${API_URL}/contacto`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    nombre,
-                    email,
-                    asunto,
-                    mensaje
-                })
-            });
-
-            await leerRespuesta(respuesta);
-
-            alert("Mensaje enviado correctamente.");
-            contactForm.reset();
-
-        } catch (error) {
-            console.error("Error enviando contacto:", error);
-            alert(error.message);
-
-        } finally {
-            if (boton) boton.disabled = false;
-        }
-    });
+    );
 }
 
 // ======================================
@@ -257,7 +544,12 @@ if (contactForm) {
 function seleccionarPlan(plan) {
     const campoPlan = document.getElementById("memPlan");
 
-    const planesValidos = ["Basic", "Gold", "Premium"];
+    // CONSERVAR LOS NOMBRES DEL SISTEMA ACTUAL
+    const planesValidos = [
+        "Basic",
+        "Gold",
+        "Premium"
+    ];
 
     if (!planesValidos.includes(plan)) {
         alert("Selecciona un plan válido.");
@@ -270,53 +562,77 @@ function seleccionarPlan(plan) {
 }
 
 // REGISTRAR MEMBRESÍA
-const formMembresia = document.getElementById("formMembresia");
+const formMembresia =
+    document.getElementById("formMembresia");
 
 if (formMembresia) {
-    formMembresia.addEventListener("submit", async function (event) {
-        event.preventDefault();
+    formMembresia.addEventListener(
+        "submit",
+        async function(event) {
+            event.preventDefault();
 
-        const nombre = document.getElementById("memNombre").value.trim();
-        const telefono = document.getElementById("memTelefono").value.trim();
-        const plan = document.getElementById("memPlan").value;
+            const nombre = document
+                .getElementById("memNombre")
+                .value.trim();
 
-        if (!nombre || !telefono || !plan) {
-            alert("Completa todos los campos y selecciona un plan.");
-            return;
+            const telefono = document
+                .getElementById("memTelefono")
+                .value.trim();
+
+            const plan = document
+                .getElementById("memPlan")
+                .value;
+
+            if (!nombre || !telefono || !plan) {
+                alert(
+                    "Completa todos los campos y selecciona un plan."
+                );
+                return;
+            }
+
+            const boton = formMembresia.querySelector(
+                'button[type="submit"]'
+            );
+
+            if (boton) boton.disabled = true;
+
+            try {
+                const respuesta = await fetch(
+                    `${API_URL}/membresias`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            nombre,
+                            telefono,
+                            plan
+                        })
+                    }
+                );
+
+                await leerRespuesta(respuesta);
+
+                alert(
+                    "Solicitud de membresía registrada correctamente."
+                );
+
+                formMembresia.reset();
+
+            } catch (error) {
+                console.error(
+                    "Error registrando membresía:",
+                    error
+                );
+
+                alert(error.message);
+
+            } finally {
+                if (boton) boton.disabled = false;
+            }
         }
-
-        const boton = formMembresia.querySelector(
-            'button[type="submit"]'
-        );
-
-        if (boton) boton.disabled = true;
-
-        try {
-            const respuesta = await fetch(`${API_URL}/membresias`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    nombre,
-                    telefono,
-                    plan
-                })
-            });
-
-            await leerRespuesta(respuesta);
-
-            alert("Solicitud de membresía registrada correctamente.");
-            formMembresia.reset();
-
-        } catch (error) {
-            console.error("Error registrando membresía:", error);
-            alert(error.message);
-
-        } finally {
-            if (boton) boton.disabled = false;
-        }
-    });
+    );
 }
 
 // ======================================
@@ -327,16 +643,21 @@ let carrito = [];
 let productosDisponibles = [];
 let enviandoOrden = false;
 
-// CARGAR PRODUCTOS DESDE MONGODB
+// CARGAR PRODUCTOS
 async function cargarProductosTienda() {
     try {
-        const respuesta = await fetch(`${API_URL}/productos`);
+        const respuesta = await fetch(
+            `${API_URL}/productos`
+        );
 
         const productos = await leerRespuesta(respuesta);
 
         productosDisponibles = productos;
 
-        console.log("Productos disponibles:", productosDisponibles);
+        console.log(
+            "Productos disponibles:",
+            productosDisponibles
+        );
 
     } catch (error) {
         console.error("Error cargando productos:", error);
@@ -347,7 +668,7 @@ async function cargarProductosTienda() {
 // AGREGAR PRODUCTO AL CARRITO
 function addToCart(nombre, precio) {
     const producto = productosDisponibles.find(
-        (item) => item.nombre === nombre
+        item => item.nombre === nombre
     );
 
     if (!producto || producto.activo === false) {
@@ -356,7 +677,7 @@ function addToCart(nombre, precio) {
     }
 
     const cantidadEnCarrito = carrito.filter(
-        (item) => item.producto === producto._id
+        item => item.producto === producto._id
     ).length;
 
     if (cantidadEnCarrito >= producto.stock) {
@@ -393,7 +714,6 @@ function actualizarCarrito() {
             `${item.nombre} - $${item.precio.toFixed(2)} `;
 
         const boton = document.createElement("button");
-
         boton.type = "button";
         boton.className = "btn secondary";
         boton.textContent = "X";
@@ -409,7 +729,7 @@ function actualizarCarrito() {
     totalSpan.textContent = total.toFixed(2);
 }
 
-// ELIMINAR PRODUCTO DEL CARRITO
+// ELIMINAR PRODUCTO
 function eliminarProducto(index) {
     carrito.splice(index, 1);
     actualizarCarrito();
@@ -426,33 +746,37 @@ function vaciarCarrito() {
 // ======================================
 
 async function enviarOrden() {
-    // Evitar envíos simultáneos
-    if (enviandoOrden) {
-        return;
-    }
+    if (enviandoOrden) return;
 
-    const campoCliente = document.getElementById("clienteOrden");
-    const campoTelefono = document.getElementById("telefonoOrden");
+    const campoCliente =
+        document.getElementById("clienteOrden");
+
+    const campoTelefono =
+        document.getElementById("telefonoOrden");
 
     const cliente = campoCliente?.value.trim() || "";
     const telefono = campoTelefono?.value.trim() || "";
 
     if (!cliente || !telefono || carrito.length === 0) {
-        alert("Completa tu nombre, teléfono y agrega productos al carrito.");
+        alert(
+            "Completa tu nombre, teléfono y agrega productos al carrito."
+        );
         return;
     }
 
     const token = obtenerToken();
 
     if (!token) {
-        alert("Debes iniciar sesión antes de enviar una orden.");
+        alert(
+            "Debes iniciar sesión antes de enviar una orden."
+        );
         return;
     }
 
-    // Agrupar productos repetidos
+    // AGRUPAR PRODUCTOS REPETIDOS
     const cantidades = {};
 
-    carrito.forEach((item) => {
+    carrito.forEach(item => {
         cantidades[item.producto] =
             (cantidades[item.producto] || 0) + 1;
     });
@@ -466,7 +790,6 @@ async function enviarOrden() {
 
     enviandoOrden = true;
 
-    // Desactivar botón de compra mientras se procesa
     const botonOrden = document.querySelector(
         'button[onclick="enviarOrden()"]'
     );
@@ -474,21 +797,26 @@ async function enviarOrden() {
     if (botonOrden) botonOrden.disabled = true;
 
     try {
-        const respuesta = await fetch(`${API_URL}/ordenes`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                productos: productosOrden
-            })
-        });
+        const respuesta = await fetch(
+            `${API_URL}/ordenes`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    productos: productosOrden
+                })
+            }
+        );
 
         const resultado = await leerRespuesta(respuesta);
 
         alert(
-            `Orden enviada correctamente. Total: $${Number(resultado.orden.total).toFixed(2)}`
+            `Orden enviada correctamente. Total: $${Number(
+                resultado.orden.total
+            ).toFixed(2)}`
         );
 
         campoCliente.value = "";
@@ -518,10 +846,15 @@ if (document.getElementById("cartList")) {
 // ======================================
 
 function filtrarGaleria(categoria) {
-    const imagenes = document.querySelectorAll(".gallery-grid img");
+    const imagenes = document.querySelectorAll(
+        ".gallery-grid img"
+    );
 
-    imagenes.forEach((img) => {
-        if (categoria === "all" || img.dataset.cat === categoria) {
+    imagenes.forEach(img => {
+        if (
+            categoria === "all" ||
+            img.dataset.cat === categoria
+        ) {
             img.style.display = "block";
         } else {
             img.style.display = "none";

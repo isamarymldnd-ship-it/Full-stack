@@ -1,4 +1,9 @@
+
 const mongoose = require("mongoose");
+
+// ======================================
+// ASTRO BARBERÍA - MODELO DE CITAS
+// ======================================
 
 const citaSchema = new mongoose.Schema(
     {
@@ -6,6 +11,17 @@ const citaSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true
+        },
+
+        sucursal: {
+            type: String,
+            enum: [
+                "Fajardo",
+                "Ponce",
+                "Mayagüez"
+            ],
+            required: false,
+            trim: true
         },
 
         nombre: {
@@ -36,6 +52,16 @@ const citaSchema = new mongoose.Schema(
             required: true
         },
 
+        // MÁXIMO TRES CUPOS POR HORARIO
+
+        cupo: {
+            type: Number,
+            enum: [1, 2, 3],
+            required: false
+        },
+
+        // ESTADO DE LA CITA
+
         estado: {
             type: String,
             enum: [
@@ -49,6 +75,26 @@ const citaSchema = new mongoose.Schema(
     },
     {
         timestamps: true
+    }
+);
+
+// ÍNDICE PARA EVITAR CUPOS DUPLICADOS
+
+citaSchema.index(
+    {
+        sucursal: 1,
+        fecha: 1,
+        hora: 1,
+        cupo: 1
+    },
+    {
+        unique: true,
+        name: "cupo_unico_por_sucursal",
+        partialFilterExpression: {
+            cupo: {
+                $type: "number"
+            }
+        }
     }
 );
 
