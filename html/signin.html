@@ -4,7 +4,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Create Account | Astro Barbería</title>
 
   <link rel="stylesheet" href="../css/stile.css">
@@ -43,7 +42,7 @@
     }
 
     .auth-note {
-      color: #aaaaaa;
+      color: #aaa;
       font-size: 13px;
       line-height: 1.6;
     }
@@ -142,43 +141,24 @@
   </style>
 
   <script>
-    // =====================================
-    // COMPROBAR SESIÓN EXISTENTE
-    // =====================================
+    // COMPROBAR SI EXISTE UNA SESIÓN VÁLIDA
 
     function tokenVigente(token) {
       if (!token) return false;
 
       try {
-        const base64 = token.split(".")[1]
+        const parte = token.split(".")[1]
           .replace(/-/g, "+")
           .replace(/_/g, "/");
 
-        const datos = JSON.parse(atob(base64));
+        const datos = JSON.parse(atob(parte));
 
-        if (
-          typeof datos.exp !== "number" ||
-          datos.exp * 1000 <= Date.now()
-        ) {
-          return false;
-        }
-
-        // NO ACEPTAR TOKENS TEMPORALES DE 2FA
-
-        if (datos.purpose) {
-          return false;
-        }
-
-        // ADMIN DEBE HABER COMPLETADO EL 2FA
-
-        if (
-          datos.rol === "admin" &&
-          datos.mfa !== true
-        ) {
-          return false;
-        }
-
-        return true;
+        return (
+          typeof datos.exp === "number" &&
+          datos.exp * 1000 > Date.now() &&
+          !datos.purpose &&
+          !(datos.rol === "admin" && datos.mfa !== true)
+        );
 
       } catch {
         return false;
@@ -186,13 +166,13 @@
     }
 
     function comprobarSesion() {
-      const sesion =
+      const actual =
         sessionStorage.getItem("token");
 
       const recordado =
         localStorage.getItem("token");
 
-      if (tokenVigente(sesion)) {
+      if (tokenVigente(actual)) {
         window.location.replace("Home.html");
         return;
       }
@@ -219,12 +199,9 @@
 
 <body>
 
-<!-- ===================================== -->
-<!-- MENÚ DE ASTRO BARBERÍA -->
-<!-- ===================================== -->
+<!-- MENÚ PRINCIPAL -->
 
 <header>
-
   <img
     src="../imagen/2.png"
     alt="Astro"
@@ -241,7 +218,6 @@
     <a href="galeria.html">Gallery</a>
     <a href="signin.html">Sign In</a>
   </nav>
-
 </header>
 
 <main class="signin-page">
@@ -258,9 +234,7 @@
         Create your Astro Barbería account.
       </p>
 
-      <!-- ================================= -->
-      <!-- REGISTRO - APARECE PRIMERO -->
-      <!-- ================================= -->
+      <!-- REGISTRO -->
 
       <form id="registerForm">
 
@@ -269,9 +243,9 @@
         </label>
 
         <input
-          type="text"
           id="registerName"
           name="nombre"
+          type="text"
           placeholder="Enter your full name"
           autocomplete="name"
           required
@@ -282,9 +256,9 @@
         </label>
 
         <input
-          type="email"
           id="registerEmail"
           name="email"
+          type="email"
           placeholder="Enter your email address"
           autocomplete="email"
           required
@@ -297,9 +271,9 @@
         <div class="password-box">
 
           <input
-            type="password"
             id="registerPassword"
             name="password"
+            type="password"
             placeholder="Create a password"
             autocomplete="new-password"
             required
@@ -315,8 +289,6 @@
 
         </div>
 
-        <!-- VALIDACIÓN DE CONTRASEÑA -->
-
         <div class="password-validator">
 
           <div class="strength-bar">
@@ -329,7 +301,6 @@
           </div>
 
           <ul class="password-rules">
-
             <li id="ruleCase">
               Lowercase &amp; Uppercase
             </li>
@@ -345,7 +316,6 @@
             <li id="ruleLength">
               At least 8 Characters
             </li>
-
           </ul>
 
         </div>
@@ -360,9 +330,7 @@
 
       </form>
 
-      <!-- ================================= -->
       <!-- LOGIN -->
-      <!-- ================================= -->
 
       <form
         id="signInForm"
@@ -374,9 +342,9 @@
         </label>
 
         <input
-          type="email"
           id="email"
           name="email"
+          type="email"
           placeholder="Enter your email address"
           autocomplete="email"
           required
@@ -389,9 +357,9 @@
         <div class="password-box">
 
           <input
-            type="password"
             id="password"
             name="password"
+            type="password"
             placeholder="Enter your password"
             autocomplete="current-password"
             required
@@ -410,15 +378,12 @@
         <div class="signin-options">
 
           <label class="remember" for="rememberMe">
-
             <input
-              type="checkbox"
               id="rememberMe"
               name="rememberMe"
+              type="checkbox"
             >
-
             Keep me signed in
-
           </label>
 
           <span class="auth-note">
@@ -437,9 +402,7 @@
 
       </form>
 
-      <!-- ================================= -->
       <!-- CLOUDFLARE TURNSTILE -->
-      <!-- ================================= -->
 
       <div id="captchaContainer">
 
@@ -458,18 +421,14 @@
 
       </div>
 
-      <!-- ================================= -->
-      <!-- GOOGLE AUTHENTICATOR - CONFIGURAR -->
-      <!-- ================================= -->
+      <!-- CONFIGURAR GOOGLE AUTHENTICATOR -->
 
       <div
         id="setup2faPanel"
         class="twofactor-panel astro-hidden"
       >
 
-        <h2>
-          Set Up Google Authenticator
-        </h2>
+        <h2>Set Up Google Authenticator</h2>
 
         <p>
           Para proteger tu cuenta administradora,
@@ -500,8 +459,8 @@
           </label>
 
           <input
-            type="text"
             id="setupCode"
+            type="text"
             inputmode="numeric"
             autocomplete="one-time-code"
             maxlength="6"
@@ -522,18 +481,14 @@
 
       </div>
 
-      <!-- ================================= -->
-      <!-- GOOGLE AUTHENTICATOR - LOGIN -->
-      <!-- ================================= -->
+      <!-- VERIFICAR GOOGLE AUTHENTICATOR -->
 
       <form
         id="verify2faForm"
         class="twofactor-panel astro-hidden"
       >
 
-        <h2>
-          Two-Factor Authentication
-        </h2>
+        <h2>Two-Factor Authentication</h2>
 
         <p>
           Abre Google Authenticator y escribe
@@ -550,8 +505,8 @@
         </label>
 
         <input
-          type="text"
           id="verifyCode"
+          type="text"
           placeholder="000000"
           autocomplete="one-time-code"
           maxlength="27"
@@ -568,18 +523,14 @@
 
       </form>
 
-      <!-- ================================= -->
       <!-- CÓDIGOS DE RECUPERACIÓN -->
-      <!-- ================================= -->
 
       <div
         id="backupPanel"
         class="twofactor-panel astro-hidden"
       >
 
-        <h2>
-          Recovery Codes
-        </h2>
+        <h2>Recovery Codes</h2>
 
         <p class="twofactor-warning">
           Guarda estos códigos en un lugar seguro.
@@ -622,48 +573,38 @@
 
       </div>
 
-      <!-- ================================= -->
-      <!-- ENLACES DE LOGIN Y REGISTRO -->
-      <!-- ================================= -->
+      <!-- CAMBIAR ENTRE REGISTRO Y LOGIN -->
 
       <p
         id="backToLoginPrompt"
         class="auth-switch"
       >
-
         Already have an account?
 
         <a href="#" id="backToLogin">
           Sign In
         </a>
-
       </p>
 
       <p
         id="createAccountPrompt"
         class="auth-switch astro-hidden"
       >
-
         New to our platform?
 
         <a href="#" id="createAccountLink">
           Create Account
         </a>
-
       </p>
 
       <p
         id="restartLoginPrompt"
         class="auth-switch astro-hidden"
       >
-
         <a href="#" id="restartLoginLink">
           Back to Sign In
         </a>
-
       </p>
-
-      <!-- MENSAJES -->
 
       <p
         id="authMessage"
@@ -675,29 +616,22 @@
 
   </section>
 
-  <!-- ================================= -->
-  <!-- IMAGEN LATERAL ORIGINAL -->
-  <!-- ================================= -->
+  <!-- IMAGEN LATERAL -->
 
   <section class="signin-hero">
 
     <div class="signin-image"></div>
 
     <div class="testimonial-box">
-
       <div>
-
         <h3>Cliente satisfecho</h3>
-
         <p>@astro</p>
 
         <small>
           Excelente servicio, ambiente limpio
           y cortes profesionales.
         </small>
-
       </div>
-
     </div>
 
   </section>
@@ -714,27 +648,21 @@
 const API_AUTH = "/api/auth";
 
 // ======================================
-// CLOUDFlARE - CLAVES
+// CLOUDFlARE TURNSTILE
 // ======================================
 
-// ======================================
-// SITE KEY REAL DE CLOUDFLARE
-// AQUÍ COLOCAS TU CLAVE PÚBLICA REAL
-// ESTA CLAVE SÍ PUEDE ESTAR EN HTML
-// ======================================
+// CLAVE PÚBLICA REAL
+// NUNCA COLOCAR TURNSTILE_SECRET_KEY AQUÍ
 
 const SITE_KEY_PUBLICA =
   "0x4AAAAAAFtf3S01Of2NYgVG";
 
-// ======================================
 // CLAVE DE PRUEBA PARA LOCALHOST
-// NO CAMBIAR POR LA CLAVE REAL
-// ======================================
 
 const SITE_KEY_PRUEBA =
   "1x00000000000000000000AA";
 
-// DETECTAR ENTORNO LOCAL
+// DETECTAR LOCALHOST
 
 const ES_LOCAL = [
   "localhost",
@@ -762,28 +690,28 @@ let codigosRecuperacion = [];
 let usuarioAdminPendiente = null;
 
 // ======================================
-// ELEMENTOS HTML
+// ELEMENTOS
 // ======================================
 
-const registerForm =
+const registro =
   document.getElementById("registerForm");
 
-const loginForm =
+const login =
   document.getElementById("signInForm");
 
-const setup2faPanel =
+const setup =
   document.getElementById("setup2faPanel");
 
-const setup2faForm =
+const setupForm =
   document.getElementById("setup2faForm");
 
-const verify2faForm =
+const verificacion =
   document.getElementById("verify2faForm");
 
-const backupPanel =
+const backup =
   document.getElementById("backupPanel");
 
-const authMessage =
+const mensaje =
   document.getElementById("authMessage");
 
 const passwordRegistro =
@@ -795,14 +723,17 @@ const botonRegistro =
 const botonLogin =
   document.getElementById("continueBtn");
 
+const el = id =>
+  document.getElementById(id);
+
 // ======================================
 // MOSTRAR MENSAJES
 // ======================================
 
 function mostrarMensaje(texto, exito = false) {
-  authMessage.textContent = texto;
+  mensaje.textContent = texto;
 
-  authMessage.style.color = exito
+  mensaje.style.color = exito
     ? "#38b26c"
     : "#ef4444";
 }
@@ -814,17 +745,17 @@ function mostrarMensaje(texto, exito = false) {
 function mostrarPantalla(pantalla) {
 
   const pantallas = {
-    registro: registerForm,
-    login: loginForm,
-    setup: setup2faPanel,
-    verify: verify2faForm,
-    backup: backupPanel
+    registro,
+    login,
+    setup,
+    verify: verificacion,
+    backup
   };
 
   Object.entries(pantallas).forEach(
-    ([nombre, elemento]) => {
+    ([nombre, nodo]) => {
 
-      elemento.classList.toggle(
+      nodo.classList.toggle(
         "astro-hidden",
         nombre !== pantalla
       );
@@ -832,34 +763,25 @@ function mostrarPantalla(pantalla) {
     }
   );
 
-  const esRegistro = pantalla === "registro";
-  const esLogin = pantalla === "login";
+  el("captchaContainer").classList.toggle(
+    "astro-hidden",
+    !["registro", "login"].includes(pantalla)
+  );
 
-  document.getElementById("captchaContainer")
-    .classList.toggle(
-      "astro-hidden",
-      !(esRegistro || esLogin)
-    );
+  el("backToLoginPrompt").classList.toggle(
+    "astro-hidden",
+    pantalla !== "registro"
+  );
 
-  document.getElementById("backToLoginPrompt")
-    .classList.toggle(
-      "astro-hidden",
-      !esRegistro
-    );
+  el("createAccountPrompt").classList.toggle(
+    "astro-hidden",
+    pantalla !== "login"
+  );
 
-  document.getElementById("createAccountPrompt")
-    .classList.toggle(
-      "astro-hidden",
-      !esLogin
-    );
-
-  document.getElementById("restartLoginPrompt")
-    .classList.toggle(
-      "astro-hidden",
-      esRegistro ||
-      esLogin ||
-      pantalla === "backup"
-    );
+  el("restartLoginPrompt").classList.toggle(
+    "astro-hidden",
+    ["registro", "login", "backup"].includes(pantalla)
+  );
 
   const titulos = {
 
@@ -887,88 +809,94 @@ function mostrarPantalla(pantalla) {
       "Recovery Codes",
       "Save your recovery codes."
     ]
+
   };
 
-  document.getElementById("authTitle").textContent =
+  el("authTitle").textContent =
     titulos[pantalla][0];
 
-  document.getElementById("authSubtitle").textContent =
+  el("authSubtitle").textContent =
     titulos[pantalla][1];
 
   mostrarMensaje("");
 }
 
 // ======================================
-// REGISTRO PRIMERO
+// REGISTRO / LOGIN
 // ======================================
 
-document.getElementById("backToLogin")
-  .addEventListener("click", event => {
+el("backToLogin").addEventListener(
+  "click",
+  event => {
 
     event.preventDefault();
 
     mostrarPantalla("login");
-
     reiniciarTurnstile();
-  });
 
-document.getElementById("createAccountLink")
-  .addEventListener("click", event => {
+  }
+);
+
+el("createAccountLink").addEventListener(
+  "click",
+  event => {
 
     event.preventDefault();
 
     mostrarPantalla("registro");
-
     reiniciarTurnstile();
-  });
 
-document.getElementById("restartLoginLink")
-  .addEventListener("click", event => {
+  }
+);
+
+el("restartLoginLink").addEventListener(
+  "click",
+  event => {
 
     event.preventDefault();
 
     tokenTemporal = "";
 
-    setup2faForm.reset();
-    verify2faForm.reset();
+    setupForm.reset();
+    verificacion.reset();
 
-    document.getElementById("password").value = "";
+    el("password").value = "";
 
     mostrarPantalla("login");
-
     reiniciarTurnstile();
-  });
+
+  }
+);
 
 // ======================================
-// MOSTRAR Y OCULTAR CONTRASEÑAS
+// MOSTRAR / OCULTAR CONTRASEÑA
 // ======================================
 
 [
   ["togglePassword", "password"],
   ["toggleRegisterPassword", "registerPassword"]
 
-].forEach(([botonId, inputId]) => {
+].forEach(([boton, campo]) => {
 
-  document.getElementById(botonId)
-    .addEventListener("click", () => {
+  el(boton).addEventListener("click", () => {
 
-      const campo = document.getElementById(inputId);
+    const input = el(campo);
 
-      campo.type = campo.type === "password"
-        ? "text"
-        : "password";
+    input.type = input.type === "password"
+      ? "text"
+      : "password";
 
-    });
+  });
+
 });
 
 // ======================================
-// VALIDAR CONTRASEÑA DEL REGISTRO
+// VALIDAR CONTRASEÑA
 // ======================================
 
 function validarPassword(password) {
 
   return {
-
     caso:
       /[a-z]/.test(password) &&
       /[A-Z]/.test(password),
@@ -999,15 +927,14 @@ function actualizarFortaleza() {
 
   let puntaje = 0;
 
-  for (const [clave, id] of Object.entries(ids)) {
+  for (const [nombre, id] of Object.entries(ids)) {
 
-    document.getElementById(id)
-      .classList.toggle(
-        "valid",
-        reglas[clave]
-      );
+    el(id).classList.toggle(
+      "valid",
+      reglas[nombre]
+    );
 
-    if (reglas[clave]) {
+    if (reglas[nombre]) {
       puntaje++;
     }
   }
@@ -1028,16 +955,16 @@ function actualizarFortaleza() {
     "Strong"
   ];
 
-  document.getElementById("strengthFill").style.width =
+  el("strengthFill").style.width =
     `${puntaje * 25}%`;
 
-  document.getElementById("strengthFill").style.background =
+  el("strengthFill").style.background =
     colores[puntaje];
 
-  document.getElementById("strengthLabel").textContent =
+  el("strengthLabel").textContent =
     etiquetas[puntaje];
 
-  document.getElementById("strengthLabel").style.color =
+  el("strengthLabel").style.color =
     colores[puntaje];
 
   return puntaje === 4;
@@ -1049,20 +976,17 @@ passwordRegistro.addEventListener(
 );
 
 // ======================================
-// CLOUDFLARE TURNSTILE
+// CLOUDFLARE TURNSTILE CORREGIDO
 // ======================================
 
 window.astroTurnstileReady = function() {
 
-  if (
-    !ES_LOCAL &&
-    (
-      !SITE_KEY_PUBLICA ||
-      SITE_KEY_PUBLICA.startsWith("0x4AAAAAAFtf3S01Of2NYgVG")
-    )
-  ) {
+  // LA CLAVE REAL YA NO SE BLOQUEA
+  // POR SER CONFUNDIDA CON UN PLACEHOLDER
 
-    document.getElementById("turnstileNotice")
+  if (!SITE_KEY || !SITE_KEY.trim()) {
+
+    el("turnstileNotice")
       .classList.remove("astro-hidden");
 
     return;
@@ -1072,10 +996,12 @@ window.astroTurnstileReady = function() {
     return;
   }
 
+  el("turnstileNotice")
+    .classList.add("astro-hidden");
+
   widgetId = window.turnstile.render(
     "#turnstileBox",
     {
-
       sitekey: SITE_KEY,
       theme: "dark",
       action: "auth",
@@ -1091,7 +1017,6 @@ window.astroTurnstileReady = function() {
       "error-callback": () => {
         turnstileToken = "";
       }
-
     }
   );
 };
@@ -1112,7 +1037,11 @@ function reiniciarTurnstile() {
 // PETICIONES A LA API
 // ======================================
 
-async function peticionAPI(ruta, datos, usarTemporal = false) {
+async function peticionAPI(
+  ruta,
+  datos,
+  usarTemporal = false
+) {
 
   const headers = {
     "Content-Type": "application/json"
@@ -1144,7 +1073,6 @@ async function peticionAPI(ruta, datos, usarTemporal = false) {
   ) || "";
 
   if (!tipo.includes("application/json")) {
-
     throw new Error(
       `Error HTTP ${respuesta.status} del servidor.`
     );
@@ -1153,7 +1081,6 @@ async function peticionAPI(ruta, datos, usarTemporal = false) {
   const resultado = await respuesta.json();
 
   if (!respuesta.ok) {
-
     throw new Error(
       resultado.mensaje ||
       resultado.message ||
@@ -1165,13 +1092,12 @@ async function peticionAPI(ruta, datos, usarTemporal = false) {
 }
 
 // ======================================
-// GUARDAR SESIÓN DEFINITIVA
+// GUARDAR SESIÓN JWT
 // ======================================
 
 function guardarSesion(datos, recordar = false) {
 
   if (!datos.token) {
-
     throw new Error(
       "El servidor no devolvió un token de sesión."
     );
@@ -1186,7 +1112,6 @@ function guardarSesion(datos, recordar = false) {
   );
 
   if (recordar) {
-
     localStorage.setItem(
       "token",
       datos.token
@@ -1194,7 +1119,6 @@ function guardarSesion(datos, recordar = false) {
   }
 
   if (datos.usuario) {
-
     sessionStorage.setItem(
       "usuario",
       JSON.stringify(datos.usuario)
@@ -1206,7 +1130,7 @@ function guardarSesion(datos, recordar = false) {
 // REGISTRAR CUENTA
 // ======================================
 
-registerForm.addEventListener(
+registro.addEventListener(
   "submit",
   async event => {
 
@@ -1227,34 +1151,25 @@ registerForm.addEventListener(
 
       mostrarMensaje("Creating account...");
 
-      const emailRegistrado = document
-        .getElementById("registerEmail")
+      const email = el("registerEmail")
         .value.trim();
 
       await peticionAPI(
         "/register",
         {
-
-          nombre: document
-            .getElementById("registerName")
-            .value.trim(),
-
-          email: emailRegistrado,
-
+          nombre: el("registerName").value.trim(),
+          email,
           password: passwordRegistro.value,
-
           turnstileToken
-
         }
       );
 
-      registerForm.reset();
+      registro.reset();
       actualizarFortaleza();
 
       mostrarPantalla("login");
 
-      document.getElementById("email").value =
-        emailRegistrado;
+      el("email").value = email;
 
       mostrarMensaje(
         "Account created. Sign in to continue.",
@@ -1268,8 +1183,8 @@ registerForm.addEventListener(
     } finally {
 
       botonRegistro.disabled = false;
-
       reiniciarTurnstile();
+
     }
   }
 );
@@ -1278,42 +1193,30 @@ registerForm.addEventListener(
 // INICIAR SESIÓN
 // ======================================
 
-loginForm.addEventListener(
+login.addEventListener(
   "submit",
   async event => {
 
     event.preventDefault();
-
     botonLogin.disabled = true;
 
     try {
 
       mostrarMensaje("Checking credentials...");
 
-      recordarSesion = document
-        .getElementById("rememberMe")
-        .checked;
+      recordarSesion =
+        el("rememberMe").checked;
 
       const datos = await peticionAPI(
         "/login",
         {
-
-          email: document
-            .getElementById("email")
-            .value.trim(),
-
-          password: document
-            .getElementById("password")
-            .value,
-
+          email: el("email").value.trim(),
+          password: el("password").value,
           turnstileToken
-
         }
       );
 
-      // ==================================
-      // ADMINISTRADOR REQUIERE 2FA
-      // ==================================
+      // ADMINISTRADOR CON 2FA
 
       if (datos.requiere2FA === true) {
 
@@ -1343,11 +1246,12 @@ loginForm.addEventListener(
         return;
       }
 
-      // ==================================
-      // CLIENTE - LOGIN NORMAL
-      // ==================================
+      // CLIENTE SIN 2FA
 
-      guardarSesion(datos, recordarSesion);
+      guardarSesion(
+        datos,
+        recordarSesion
+      );
 
       window.location.replace("Home.html");
 
@@ -1358,8 +1262,8 @@ loginForm.addEventListener(
     } finally {
 
       botonLogin.disabled = false;
-
       reiniciarTurnstile();
+
     }
   }
 );
@@ -1380,15 +1284,15 @@ async function configurarGoogleAuthenticator() {
       true
     );
 
-    document.getElementById("qr2fa").src =
-      datos.qr;
+    el("qr2fa").src = datos.qr;
 
-    document.getElementById("manualKey").textContent =
+    el("manualKey").textContent =
       datos.claveManual;
 
   } catch (error) {
 
     mostrarMensaje(error.message);
+
   }
 }
 
@@ -1396,27 +1300,21 @@ async function configurarGoogleAuthenticator() {
 // ACTIVAR GOOGLE AUTHENTICATOR
 // ======================================
 
-setup2faForm.addEventListener(
+setupForm.addEventListener(
   "submit",
   async event => {
 
     event.preventDefault();
 
-    const boton =
-      document.getElementById("activate2faBtn");
-
+    const boton = el("activate2faBtn");
     boton.disabled = true;
 
     try {
 
-      const codigo = document
-        .getElementById("setupCode")
-        .value.trim();
-
       const datos = await peticionAPI(
         "/2fa/activate",
         {
-          codigo
+          codigo: el("setupCode").value.trim()
         },
         true
       );
@@ -1446,35 +1344,30 @@ setup2faForm.addEventListener(
     } finally {
 
       boton.disabled = false;
+
     }
   }
 );
 
 // ======================================
-// VERIFICAR CÓDIGO DE GOOGLE AUTHENTICATOR
+// VERIFICAR GOOGLE AUTHENTICATOR
 // ======================================
 
-verify2faForm.addEventListener(
+verificacion.addEventListener(
   "submit",
   async event => {
 
     event.preventDefault();
 
-    const boton =
-      document.getElementById("verify2faBtn");
-
+    const boton = el("verify2faBtn");
     boton.disabled = true;
 
     try {
 
-      const codigo = document
-        .getElementById("verifyCode")
-        .value.trim();
-
       const datos = await peticionAPI(
         "/2fa/verify",
         {
-          codigo
+          codigo: el("verifyCode").value.trim()
         },
         true
       );
@@ -1495,21 +1388,20 @@ verify2faForm.addEventListener(
     } finally {
 
       boton.disabled = false;
+
     }
   }
 );
 
 // ======================================
-// CÓDIGOS DE RECUPERACIÓN
+// MOSTRAR CÓDIGOS DE RECUPERACIÓN
 // ======================================
 
 function mostrarCodigosRecuperacion() {
 
   mostrarPantalla("backup");
 
-  const lista = document.getElementById(
-    "backupList"
-  );
+  const lista = el("backupList");
 
   lista.replaceChildren();
 
@@ -1522,19 +1414,17 @@ function mostrarCodigosRecuperacion() {
     lista.appendChild(li);
   });
 
-  document.getElementById("backupSaved")
-    .checked = false;
-
-  document.getElementById("finish2faBtn")
-    .disabled = true;
+  el("backupSaved").checked = false;
+  el("finish2faBtn").disabled = true;
 }
 
 // ======================================
 // COPIAR CÓDIGOS
 // ======================================
 
-document.getElementById("copyBackupBtn")
-  .addEventListener("click", async () => {
+el("copyBackupBtn").addEventListener(
+  "click",
+  async () => {
 
     try {
 
@@ -1547,38 +1437,40 @@ document.getElementById("copyBackupBtn")
         true
       );
 
-    } catch (error) {
+    } catch {
 
       mostrarMensaje(
         "No se pudieron copiar. Guárdalos manualmente."
       );
+
     }
-  });
+  }
+);
 
 // ======================================
-// CONFIRMAR CÓDIGOS GUARDADOS
+// CONFIRMAR QUE GUARDÓ LOS CÓDIGOS
 // ======================================
 
-document.getElementById("backupSaved")
-  .addEventListener("change", event => {
+el("backupSaved").addEventListener(
+  "change",
+  event => {
 
-    document.getElementById("finish2faBtn")
-      .disabled = !event.target.checked;
-  });
+    el("finish2faBtn").disabled =
+      !event.target.checked;
+
+  }
+);
 
 // ======================================
-// TERMINAR ACTIVACIÓN Y ENTRAR A HOME
+// FINALIZAR 2FA
 // ======================================
 
-document.getElementById("finish2faBtn")
-  .addEventListener("click", () => {
-
-    const confirmado = document
-      .getElementById("backupSaved")
-      .checked;
+el("finish2faBtn").addEventListener(
+  "click",
+  () => {
 
     if (
-      !confirmado ||
+      !el("backupSaved").checked ||
       !tokenAdminPendiente
     ) {
       return;
@@ -1597,13 +1489,12 @@ document.getElementById("finish2faBtn")
     codigosRecuperacion = [];
 
     window.location.replace("Home.html");
-  });
+  }
+);
 
 </script>
 
-<!-- ===================================== -->
-<!-- LIBRERÍA DE CLOUDFLARE -->
-<!-- ===================================== -->
+<!-- LIBRERÍA OFICIAL DE CLOUDFLARE -->
 
 <script
   src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=astroTurnstileReady"
