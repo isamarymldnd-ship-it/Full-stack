@@ -1,43 +1,132 @@
+
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-const protegerRuta = (req, res, next) => {
+// ======================================
+// ASTRO BARBERÍA - PROTEGER RUTAS
+// ======================================
+
+async function protegerRuta(req, res, next) {
     try {
-        const authorization = req.headers.authorization;
+        const autorizacion =
+            req.headers.authorization || "";
 
-        if (!authorization || !authorization.startsWith("Bearer ")) {
+        if (!autorizacion.startsWith("Bearer ")) {
             return res.status(401).json({
-                mensaje: "No autorizado. Debes iniciar sesión."
+                mensaje:
+                    "Debes iniciar sesión."
             });
         }
 
-        const token = authorization.split(" ")[1];
+        const token = autorizacion.slice(7);
 
-        const decoded = jwt.verify(
+        const datos = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
 
-        req.usuario = decoded;
+        // RECHAZAR TOKENS TEMPORALES 2FA
 
-        next();
+        if (
+            datos.purpose ||
+            !datos.id
+        ) {
+            return res.status(401).json({
+                mensaje:
+                    "Debes completar la autenticación."
+            });
+        }
+
+        // BUSCAR USUARIO ACTUAL
+
+        const usuario = await User.findById(
+            datos.id
+        );
+
+        if (!usuario) {
+            return res.status(401).json({
+                mensaje:
+                    "Usuario no encontrado."
+            });
+        }
+
+        // RECHAZAR TOKENS CON ROL ANTIGUO
+
+        if (datos.rol !== usuario.rol) {
+            return res.status(401).json({
+                mensaje:
+                    "Tu sesión ya no es válida."
+            });
+        }
+
+        // COMPROBAR VERSIÓN DEL TOKEN
+
+        if (
+            (datos.av ?? 0) !==
+            (usuario.tokenVersion ?? 0)
+        ) {
+            return res.status(401).json({
+                mensaje:
+                    "Sesión expirada. Inicia sesión nuevamente."
+            });
+        }
+
+        // ADMINISTRADORES NECESITAN 2FA
+
+        if (
+            usuario.rol === "admin" &&
+            (
+                usuario.twoFactorEnabled !== true ||
+                datos.mfa !== true
+            )
+        ) {
+            return res.status(403).json({
+                mensaje:
+                    "Debes completar Google Authenticator."
+            });
+        }
+
+        // USUARIO AUTENTICADO
+
+        req.usuario = {
+            id: usuario._id.toString(),
+            _id: usuario._id,
+            nombre: usuario.nombre,
+            email: usuario.email,
+            rol: usuario.rol
+        };
+
+        return next();
 
     } catch (error) {
         return res.status(401).json({
-            mensaje: "Token inválido o expirado."
+            mensaje:
+                "Token inválido o sesión expirada."
         });
     }
-};
+}
 
-const soloAdmin = (req, res, next) => {
+// ======================================
+// EXCLUSIVO PARA ADMINISTRADORES
+// ======================================
 
-    if (!req.usuario || req.usuario.rol !== "admin") {
+function soloAdmin(req, res, next) {
+    if (
+        !req.usuario ||
+        req.usuario.rol !== "admin"
+    ) {
         return res.status(403).json({
-            mensaje: "Acceso exclusivo para administradores."
+            mensaje:
+                "Acceso exclusivo para administradores."
         });
     }
 
-    next();
-};
+    return next();
+}
+
+// ======================================
+// EXPORTAR
+// ======================================
 
 module.exports = {
     protegerRuta,

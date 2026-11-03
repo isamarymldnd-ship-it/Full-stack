@@ -1,0 +1,921 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Mi Perfil | Astro Barbería</title>
+
+    <link
+        rel="stylesheet"
+        href="../css/stile.css"
+    >
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="../imagen/2.png"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .perfil-page {
+            min-height: 100vh;
+            background: #0b0b0f;
+            color: #fff;
+            padding: 120px 20px 80px;
+        }
+
+        .perfil-contenedor {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .perfil-titulo {
+            font-size: 34px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .perfil-subtitulo {
+            color: #aaa;
+            margin-bottom: 35px;
+        }
+
+        .perfil-layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .perfil-panel {
+            background: #17171e;
+            border: 1px solid #32303d;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .perfil-portada {
+            height: 115px;
+
+            background: linear-gradient(
+                120deg,
+                #34216e,
+                #6955ff,
+                #65b5ff
+            );
+        }
+
+        .perfil-identidad {
+            text-align: center;
+            padding: 0 22px 25px;
+        }
+
+        .perfil-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+
+            background: linear-gradient(
+                135deg,
+                #6955ff,
+                #65b5ff
+            );
+
+            border: 5px solid #17171e;
+            color: #fff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 35px;
+            font-weight: bold;
+
+            margin: -50px auto 14px;
+        }
+
+        .perfil-nombre {
+            font-size: 22px;
+            color: #fff;
+            margin-bottom: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .perfil-correo {
+            color: #aaa;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .perfil-rol {
+            display: inline-block;
+
+            margin-top: 18px;
+            padding: 8px 17px;
+
+            background: rgba(
+                136, 85, 255, 0.17
+            );
+
+            border: 1px solid #6955ff;
+            border-radius: 30px;
+
+            color: #bba5ff;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .perfil-menu {
+            padding: 14px;
+            border-top: 1px solid #32303d;
+        }
+
+        .perfil-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            width: 100%;
+            padding: 14px 16px;
+
+            text-decoration: none;
+            color: #ddd;
+
+            border-radius: 10px;
+            margin-bottom: 7px;
+
+            transition: 0.2s;
+        }
+
+        .perfil-menu a:hover,
+        .perfil-menu a.activo {
+            background: rgba(
+                136, 85, 255, 0.17
+            );
+
+            color: #bdaaff;
+        }
+
+        .perfil-menu button {
+            width: 100%;
+
+            background: rgba(
+                239, 68, 68, 0.1
+            );
+
+            border: 1px solid #713838;
+            border-radius: 10px;
+
+            padding: 14px 16px;
+            margin-top: 10px;
+
+            color: #ff7777;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .perfil-menu button:hover {
+            background: rgba(
+                239, 68, 68, 0.2
+            );
+        }
+
+        .perfil-contenido {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .perfil-tarjeta {
+            background: #17171e;
+            border: 1px solid #32303d;
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        .perfil-tarjeta h2 {
+            color: #b49aff;
+            font-size: 21px;
+            margin: 0 0 22px;
+        }
+
+        .perfil-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            gap: 24px;
+        }
+
+        .perfil-campo label {
+            display: block;
+            color: #9696a4;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .perfil-dato {
+            background: #101016;
+            border: 1px solid #33333d;
+
+            padding: 14px;
+
+            border-radius: 10px;
+            color: #eee;
+            font-size: 15px;
+
+            min-height: 49px;
+            overflow-wrap: anywhere;
+        }
+
+        .perfil-estado {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+
+            padding: 18px;
+
+            background: #101016;
+            border-radius: 12px;
+            border: 1px solid #33333d;
+        }
+
+        .perfil-estado-icono {
+            font-size: 23px;
+            color: #38bf79;
+        }
+
+        .perfil-estado strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .perfil-estado p {
+            font-size: 13px;
+            color: #aaa;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .perfil-botones {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .perfil-boton {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 13px 22px;
+
+            border-radius: 10px;
+            border: 0;
+
+            background: linear-gradient(
+                110deg,
+                #6955ff,
+                #65b5ff
+            );
+
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        .perfil-boton-secundario {
+            background: #252532;
+            border: 1px solid #494459;
+        }
+
+        .perfil-error {
+            display: none;
+
+            padding: 20px;
+
+            margin-bottom: 25px;
+
+            background: #251519;
+            border: 1px solid #8c394a;
+            border-radius: 12px;
+
+            color: #ffb3b3;
+        }
+
+        .perfil-error a {
+            color: #d4c1ff;
+        }
+
+        .perfil-cargando {
+            color: #aaa;
+            margin: 15px 0 25px;
+        }
+
+        .perfil-oculto {
+            display: none !important;
+        }
+
+        @media (max-width: 850px) {
+
+            .perfil-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .perfil-page {
+                padding: 105px 15px 55px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .perfil-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .perfil-tarjeta {
+                padding: 20px;
+            }
+
+            .perfil-titulo {
+                font-size: 28px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- ================================= -->
+<!-- NAVEGACIÓN -->
+<!-- ================================= -->
+
+<header>
+
+    <img
+        src="../imagen/2.png"
+        alt="Astro"
+        class="logo"
+    >
+
+    <nav>
+        <a href="Home.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="tienda.html">Shop</a>
+        <a href="cita.html">Appointment</a>
+        <a href="membresia.html">Membership</a>
+        <a href="contacto.html">Contact</a>
+        <a href="galeria.html">Gallery</a>
+        <a href="perfil.html">Mi Perfil</a>
+    </nav>
+
+</header>
+
+<!-- ================================= -->
+<!-- PERFIL -->
+<!-- ================================= -->
+
+<main class="perfil-page">
+
+    <div class="perfil-contenedor">
+
+        <h1 class="perfil-titulo">
+            Mi Perfil
+        </h1>
+
+        <p class="perfil-subtitulo">
+            Administra tu cuenta de Astro Barbería.
+        </p>
+
+        <p
+            id="perfilCargando"
+            class="perfil-cargando"
+        >
+            Cargando información de tu cuenta...
+        </p>
+
+        <div
+            id="perfilError"
+            class="perfil-error"
+            role="alert"
+        ></div>
+
+        <div
+            id="perfilLayout"
+            class="perfil-layout perfil-oculto"
+        >
+
+            <!-- ========================== -->
+            <!-- PANEL IZQUIERDO -->
+            <!-- ========================== -->
+
+            <aside class="perfil-panel">
+
+                <div class="perfil-portada"></div>
+
+                <div class="perfil-identidad">
+
+                    <div
+                        class="perfil-avatar"
+                        id="perfilAvatar"
+                    >
+                        A
+                    </div>
+
+                    <h2
+                        id="perfilNombre"
+                        class="perfil-nombre"
+                    >
+                        Usuario
+                    </h2>
+
+                    <p
+                        id="perfilCorreo"
+                        class="perfil-correo"
+                    ></p>
+
+                    <span
+                        id="perfilRol"
+                        class="perfil-rol"
+                    >
+                        Cliente
+                    </span>
+
+                </div>
+
+                <!-- MENÚ DE CUENTA -->
+
+                <div class="perfil-menu">
+
+                    <a
+                        href="perfil.html"
+                        class="activo"
+                    >
+                        Mi cuenta
+                    </a>
+
+                    <a href="cita.html">
+                        Mis citas
+                    </a>
+
+                    <a href="tienda.html">
+                        Ir a la tienda
+                    </a>
+
+                    <!-- CERRAR SESIÓN -->
+                    <!-- SOLO DESDE EL PERFIL -->
+
+                    <button
+                        type="button"
+                        id="btnCerrarSesion"
+                    >
+                        Cerrar sesión
+                    </button>
+
+                </div>
+
+            </aside>
+
+            <!-- ========================== -->
+            <!-- PANEL DERECHO -->
+            <!-- ========================== -->
+
+            <div class="perfil-contenido">
+
+                <!-- DATOS PERSONALES -->
+
+                <section class="perfil-tarjeta">
+
+                    <h2>
+                        Información personal
+                    </h2>
+
+                    <div class="perfil-grid">
+
+                        <div class="perfil-campo">
+
+                            <label>
+                                Nombre completo
+                            </label>
+
+                            <div
+                                class="perfil-dato"
+                                id="datoNombre"
+                            ></div>
+
+                        </div>
+
+                        <div class="perfil-campo">
+
+                            <label>
+                                Correo electrónico
+                            </label>
+
+                            <div
+                                class="perfil-dato"
+                                id="datoEmail"
+                            ></div>
+
+                        </div>
+
+                        <div class="perfil-campo">
+
+                            <label>
+                                Tipo de cuenta
+                            </label>
+
+                            <div
+                                class="perfil-dato"
+                                id="datoRol"
+                            ></div>
+
+                        </div>
+
+                        <div class="perfil-campo">
+
+                            <label>
+                                Miembro desde
+                            </label>
+
+                            <div
+                                class="perfil-dato"
+                                id="datoFecha"
+                            ></div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- SEGURIDAD -->
+
+                <section class="perfil-tarjeta">
+
+                    <h2>
+                        Seguridad de la cuenta
+                    </h2>
+
+                    <div class="perfil-estado">
+
+                        <div class="perfil-estado-icono">
+                            ✓
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Sesión autenticada
+                            </strong>
+
+                            <p>
+                                Tu cuenta fue verificada
+                                por el servidor de Astro
+                                Barbería.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div
+                        class="perfil-estado"
+                        style="margin-top: 15px;"
+                    >
+
+                        <div class="perfil-estado-icono">
+                            🛡
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Google Authenticator
+                            </strong>
+
+                            <p id="estado2FA">
+                                Comprobando seguridad...
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ACCESOS RÁPIDOS -->
+
+                <section class="perfil-tarjeta">
+
+                    <h2>
+                        Accesos rápidos
+                    </h2>
+
+                    <div class="perfil-botones">
+
+                        <a
+                            href="cita.html"
+                            class="perfil-boton"
+                        >
+                            Ver mis citas
+                        </a>
+
+                        <a
+                            href="tienda.html"
+                            class="perfil-boton perfil-boton-secundario"
+                        >
+                            Explorar tienda
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Astro Barbería
+</footer>
+
+<!-- ================================= -->
+<!-- JAVASCRIPT DEL PERFIL -->
+<!-- ================================= -->
+
+<script>
+
+// ======================================
+// OBTENER TOKEN
+// ======================================
+
+function obtenerTokenPerfil() {
+
+    return (
+        sessionStorage.getItem("token") ||
+        localStorage.getItem("token")
+    );
+}
+
+// ======================================
+// MOSTRAR ERRORES
+// ======================================
+
+function mostrarErrorPerfil(texto) {
+
+    document.getElementById(
+        "perfilCargando"
+    ).style.display = "none";
+
+    const error = document.getElementById(
+        "perfilError"
+    );
+
+    error.replaceChildren();
+
+    const parrafo = document.createElement("p");
+    parrafo.textContent = texto;
+
+    const enlace = document.createElement("a");
+    enlace.href = "signin.html";
+    enlace.textContent = "Ir a Sign In";
+
+    error.appendChild(parrafo);
+    error.appendChild(enlace);
+
+    error.style.display = "block";
+}
+
+// ======================================
+// FORMATEAR FECHA
+// ======================================
+
+function formatearFecha(fecha) {
+
+    if (!fecha) {
+        return "No disponible";
+    }
+
+    const valor = new Date(fecha);
+
+    if (Number.isNaN(valor.getTime())) {
+        return "No disponible";
+    }
+
+    return valor.toLocaleDateString(
+        "es-PR",
+        {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        }
+    );
+}
+
+// ======================================
+// MOSTRAR PERFIL
+// ======================================
+
+function mostrarPerfil(usuario) {
+
+    const nombre =
+        usuario.nombre || "Usuario";
+
+    const email =
+        usuario.email || "No disponible";
+
+    const rol = usuario.rol === "admin"
+        ? "Administrador"
+        : "Cliente";
+
+    const iniciales = nombre
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(palabra => palabra.charAt(0))
+        .join("")
+        .toUpperCase();
+
+    document.getElementById(
+        "perfilAvatar"
+    ).textContent = iniciales || "U";
+
+    document.getElementById(
+        "perfilNombre"
+    ).textContent = nombre;
+
+    document.getElementById(
+        "perfilCorreo"
+    ).textContent = email;
+
+    document.getElementById(
+        "perfilRol"
+    ).textContent = rol;
+
+    document.getElementById(
+        "datoNombre"
+    ).textContent = nombre;
+
+    document.getElementById(
+        "datoEmail"
+    ).textContent = email;
+
+    document.getElementById(
+        "datoRol"
+    ).textContent = rol;
+
+    document.getElementById(
+        "datoFecha"
+    ).textContent = formatearFecha(
+        usuario.createdAt
+    );
+
+    const estado2FA = document.getElementById(
+        "estado2FA"
+    );
+
+    if (usuario.twoFactorEnabled === true) {
+
+        estado2FA.textContent =
+            "Autenticación de dos factores activada.";
+
+    } else {
+
+        estado2FA.textContent =
+            "Autenticación de dos factores no activada.";
+    }
+
+    document.getElementById(
+        "perfilCargando"
+    ).style.display = "none";
+
+    document.getElementById(
+        "perfilLayout"
+    ).classList.remove("perfil-oculto");
+}
+
+// ======================================
+// CONSULTAR CUENTA REAL EN MONGODB
+// ======================================
+
+async function cargarPerfil() {
+
+    const token = obtenerTokenPerfil();
+
+    if (!token) {
+
+        mostrarErrorPerfil(
+            "No tienes una sesión iniciada."
+        );
+
+        return;
+    }
+
+    try {
+
+        const respuesta = await fetch(
+            "/api/auth/me",
+            {
+                method: "GET",
+
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+
+                cache: "no-store"
+            }
+        );
+
+        if (
+            respuesta.status === 401 ||
+            respuesta.status === 403
+        ) {
+
+            sessionStorage.removeItem("token");
+            sessionStorage.removeItem("usuario");
+            localStorage.removeItem("token");
+
+            mostrarErrorPerfil(
+                "Tu sesión expiró o necesita autenticación nuevamente."
+            );
+
+            return;
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(
+                "No se pudo consultar tu perfil."
+            );
+        }
+
+        const datos = await respuesta.json();
+
+        if (!datos.usuario) {
+            throw new Error(
+                "El servidor no devolvió los datos de tu cuenta."
+            );
+        }
+
+        mostrarPerfil(datos.usuario);
+
+    } catch (error) {
+
+        mostrarErrorPerfil(error.message);
+    }
+}
+
+// ======================================
+// CERRAR SESIÓN DESDE MI PERFIL
+// ======================================
+
+function cerrarSesionPerfil() {
+
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("usuario");
+
+    localStorage.removeItem("token");
+
+    window.location.replace("signin.html");
+}
+
+document.getElementById(
+    "btnCerrarSesion"
+).addEventListener(
+    "click",
+    cerrarSesionPerfil
+);
+
+// ======================================
+// INICIAR
+// ======================================
+
+cargarPerfil();
+
+</script>
+
+</body>
+</html>
