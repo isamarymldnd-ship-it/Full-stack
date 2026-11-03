@@ -1154,5 +1154,5 @@ router.use(
 // ======================================
 // EXPORTAR RUTAS
 // ======================================
-
+router.use("/cuenta", require("./cuenta"));
 module.exports = router;
