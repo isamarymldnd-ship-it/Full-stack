@@ -1,3 +1,9 @@
+
+/* ==========================================
+   ASTRO BARBERIA - CSS PRINCIPAL
+   HOME, TIENDA, CITAS, SIGN IN Y FOOTER
+========================================== */
+
 * {
   margin: 0;
   padding: 0;
@@ -770,7 +776,7 @@ nav a:hover::after {
   transform: none;
 }
 
-/* FOOTER */
+/* FOOTER GENERAL DE RESPALDO */
 footer {
   background: #000;
   padding: 25px;
@@ -780,7 +786,7 @@ footer {
   border-top: 1px solid #222;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE GENERAL */
 @media (max-width: 900px) {
   .about,
   .form-container,
@@ -861,5 +867,303 @@ footer {
 
   .signin-card h1 {
     font-size: 2.3rem;
+  }
+}
+
+/* ==========================================
+   HOME Y FOOTER
+   COLORES Y DISEÑO FINAL
+========================================== */
+
+:root {
+  --astro-violeta: #8b5cf6;
+  --astro-violeta-claro: #c4b5fd;
+  --astro-fondo: #0d0b12;
+  --astro-superficie: #1c1626;
+  --astro-borde: #49375f;
+  --astro-texto-suave: #c5bacf;
+}
+
+/* HOME */
+.home-page {
+  background: var(--astro-fondo);
+  color: #fff;
+}
+
+.home-page nav a:hover {
+  color: var(--astro-violeta-claro);
+}
+
+.home-page nav a::after {
+  background: var(--astro-violeta);
+}
+
+.home-page .hero {
+  min-height: 75vh;
+  padding: 90px 24px;
+  background:
+    radial-gradient(
+      circle at 75% 25%,
+      rgba(139, 92, 246, .25),
+      transparent 55%
+    ),
+    linear-gradient(135deg, #110e19, #1a1028);
+}
+
+.home-page .hero::before {
+  opacity: .35;
+}
+
+.home-page .hero::after {
+  background: radial-gradient(
+    circle at 75% 40%,
+    rgba(139, 92, 246, .2),
+    transparent 60%
+  );
+}
+
+.home-page .hero h1 {
+  color: #fff;
+  text-shadow: 0 8px 32px rgba(139, 92, 246, .3);
+}
+
+.home-page .hero p {
+  max-width: 680px;
+  color: var(--astro-texto-suave);
+}
+
+.home-page .hero-buttons .btn {
+  background: #282034;
+  border: 1px solid var(--astro-borde);
+  border-radius: 30px;
+  box-shadow: none;
+  color: #fff;
+}
+
+.home-page .hero-buttons .btn:first-child {
+  background: linear-gradient(
+    135deg,
+    #7137d2,
+    var(--astro-violeta)
+  );
+  border-color: transparent;
+}
+
+.home-page .hero-buttons .btn:hover {
+  background: #7137d2;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(139, 92, 246, .25);
+}
+
+.home-page .section h2 {
+  color: #fff;
+}
+
+.home-page .section .card {
+  background: linear-gradient(145deg, #211a2d, #17131d);
+  border: 1px solid #392d49;
+  border-radius: 22px;
+}
+
+.home-page .section .card:hover {
+  border-color: var(--astro-violeta);
+  transform: translateY(-5px);
+}
+
+.home-page .section .card p {
+  color: var(--astro-texto-suave);
+}
+
+.home-page .section .card span {
+  color: var(--astro-violeta-claro);
+}
+
+/* FOOTER: COMENTARIOS Y REDES SOCIALES */
+footer.astro-footer-simple {
+  background: #111015;
+  color: #fff;
+  padding: 55px 6% 25px;
+  border-top: 1px solid #34263f;
+  margin-top: 55px;
+  text-align: left;
+}
+
+.astro-footer-simple *,
+.astro-footer-simple *::before,
+.astro-footer-simple *::after {
+  box-sizing: border-box;
+}
+
+.astro-footer-contenido {
+  max-width: 1150px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 45px;
+}
+
+.astro-footer-simple h2 {
+  color: #fff;
+  font-size: 23px;
+  margin: 0 0 12px;
+}
+
+.astro-footer-simple p {
+  color: var(--astro-texto-suave);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.astro-footer-comentarios form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.astro-footer-comentarios input,
+.astro-footer-comentarios textarea {
+  width: 100%;
+  padding: 14px;
+  background: #272033;
+  color: #fff;
+  border: 1px solid var(--astro-borde);
+  border-radius: 12px;
+  font: inherit;
+  outline: none;
+}
+
+.astro-footer-comentarios textarea {
+  resize: vertical;
+  min-height: 110px;
+}
+
+.astro-footer-comentarios input:focus,
+.astro-footer-comentarios textarea:focus {
+  border-color: var(--astro-violeta-claro);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, .15);
+}
+
+.astro-footer-comentarios button {
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--astro-violeta);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .25s;
+}
+
+.astro-footer-comentarios button:hover {
+  background: #7137d2;
+}
+
+.astro-footer-comentarios button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+#astroFooterEstado {
+  min-height: 20px;
+  margin: 0;
+}
+
+.astro-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.astro-footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border-radius: 25px;
+  background: #272033;
+  border: 1px solid var(--astro-borde);
+  color: #e0d0ff;
+  text-decoration: none;
+  transition: background .25s, transform .25s;
+}
+
+.astro-footer-social a:hover {
+  background: var(--astro-violeta);
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+.astro-footer-copy {
+  max-width: 1150px;
+  margin: 35px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid #352942;
+  color: #aaa0b9;
+  text-align: center;
+  font-size: 13px;
+}
+
+.astro-footer-simple a:focus-visible,
+.astro-footer-simple button:focus-visible,
+.astro-footer-simple input:focus-visible,
+.astro-footer-simple textarea:focus-visible {
+  outline: 2px solid var(--astro-violeta-claro);
+  outline-offset: 3px;
+}
+
+/* FOOTER DEL HOME ESTILO TARJETA */
+.home-page .astro-footer-contenido {
+  background: var(--astro-superficie);
+  border: 1px solid var(--astro-borde);
+  border-radius: 24px;
+  padding: 36px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+}
+
+.home-page footer.astro-footer-simple {
+  background: transparent;
+  border-top: 0;
+  margin-top: 15px;
+  padding: 35px 5% 25px;
+}
+
+/* RESPONSIVE DEL FOOTER */
+@media (max-width: 900px) {
+  .astro-footer-contenido {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+}
+
+@media (max-width: 600px) {
+  footer.astro-footer-simple {
+    padding: 40px 20px 25px;
+  }
+
+  .home-page .hero {
+    min-height: 65vh;
+    padding: 65px 20px;
+  }
+
+  .home-page .hero-buttons .btn {
+    width: 100%;
+  }
+
+  .home-page .astro-footer-contenido {
+    padding: 25px 20px;
+  }
+
+  .astro-footer-social a {
+    padding: 12px 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .hero-buttons .btn,
+  .home-page .section .card,
+  .astro-footer-social a {
+    transition: none;
   }
 }
