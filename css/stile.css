@@ -1167,3 +1167,66 @@ footer.astro-footer-simple {
     transition: none;
   }
 }
+
+/* FOOTER - COMENTARIOS Y REDES SOCIALES */
+
+.astro-footer-contenido,
+.home-page .astro-footer-contenido {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 45px;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+.astro-footer-redes h2 {
+  color: #ffffff;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.astro-footer-redes p {
+  color: #c5bacf;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.astro-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.astro-footer-social .red-social {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 18px;
+  border-radius: 15px;
+  background: #292135;
+  border: 1px solid #49375f;
+  color: #e6dcff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: default;
+}
+
+.astro-footer-social .red-social small {
+  color: #b39ed0;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+@media (max-width: 900px) {
+  .astro-footer-contenido,
+  .home-page .astro-footer-contenido {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 35px;
+  }
+}
+.astro-footer-info {
+  margin-top: 35px;
+  padding-top: 20px;
+  border-top: 1px solid #49375f;
+}

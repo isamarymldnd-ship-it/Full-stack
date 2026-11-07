@@ -1,27 +1,38 @@
 
-/*
- ASTRO BARBERIA
- FOOTER - COMENTARIOS Y REDES SOCIALES
-*/
+/* ==========================================
+   ASTRO BARBERIA
+   FOOTER COMPLETO
+   COMENTARIOS + REDES SOCIALES
+========================================== */
 
 (() => {
   "use strict";
 
-  if (document.querySelector(".astro-footer-simple")) return;
+  // Evitar que el footer aparezca dos veces
+  if (document.querySelector(".astro-footer-simple")) {
+    return;
+  }
 
+  // CREAR FOOTER
   const footer = document.createElement("footer");
   footer.className = "astro-footer-simple";
 
   footer.innerHTML = `
+
     <div class="astro-footer-contenido">
 
-      <!-- COMENTARIOS -->
+      <!-- =================================
+           COMENTARIOS
+      ================================= -->
+
       <section class="astro-footer-comentarios">
-        <h2>Déjanos tu comentario</h2>
+
+        <h2>Tu opinión nos importa</h2>
 
         <p>
-          Tu opinión es importante para nosotros.
-          Cuéntanos cómo podemos mejorar.
+          Queremos ofrecerte la mejor experiencia.
+          Déjanos tu comentario o sugerencia
+          para seguir mejorando.
         </p>
 
         <form id="astroFooterCommentForm">
@@ -29,6 +40,7 @@
           <input
             type="text"
             id="astroFooterNombre"
+            name="nombre"
             placeholder="Tu nombre"
             aria-label="Tu nombre"
             maxlength="100"
@@ -39,6 +51,7 @@
           <input
             type="email"
             id="astroFooterEmail"
+            name="email"
             placeholder="Tu correo electrónico"
             aria-label="Tu correo electrónico"
             maxlength="200"
@@ -48,8 +61,9 @@
 
           <textarea
             id="astroFooterMensaje"
+            name="mensaje"
             placeholder="Escribe tu comentario..."
-            aria-label="Tu comentario"
+            aria-label="Escribe tu comentario"
             maxlength="500"
             rows="4"
             required
@@ -66,131 +80,187 @@
           ></p>
 
         </form>
+
       </section>
 
-      <!-- REDES SOCIALES -->
+      <!-- =================================
+           REDES SOCIALES
+      ================================= -->
+
       <section class="astro-footer-redes">
 
         <h2>Síguenos</h2>
 
         <p>
-          Mantente al día con nuestros cortes,
-          novedades y promociones.
+          Próximamente podrás conocer nuestras
+          novedades, cortes y promociones
+          a través de nuestras redes sociales.
         </p>
 
         <div class="astro-footer-social">
 
-          <a
-            href="https://www.instagram.com/TU_USUARIO/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-          >
-            Instagram
-          </a>
+          <span class="red-social">
+            <strong>Instagram</strong>
+            <small>Próximamente</small>
+          </span>
 
-          <a
-            href="https://www.facebook.com/TU_PAGINA/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Facebook"
-          >
-            Facebook
-          </a>
+          <span class="red-social">
+            <strong>Facebook</strong>
+            <small>Próximamente</small>
+          </span>
 
-          <a
-            href="https://www.youtube.com/@TU_CANAL"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="YouTube"
-          >
-            YouTube
-          </a>
+          <span class="red-social">
+            <strong>YouTube</strong>
+            <small>Próximamente</small>
+          </span>
 
         </div>
+
+        <div class="astro-footer-info">
+
+          <h3>Astro Barbería</h3>
+
+          <p>
+            Fajardo · Ponce · Mayagüez
+          </p>
+
+          <p>
+            Tu estilo, nuestra pasión.
+          </p>
+
+        </div>
+
       </section>
 
     </div>
 
+    <!-- =================================
+         COPYRIGHT
+    ================================= -->
+
     <div class="astro-footer-copy">
-      © 2026 Astro Barbería.
-      Todos los derechos reservados.
+
+      <p>
+        © ${new Date().getFullYear()} Astro Barbería.
+        Todos los derechos reservados.
+      </p>
+
+      <p>Proyecto académico Full Stack</p>
+
     </div>
   `;
 
-  const anterior = document.querySelector("body > footer");
+  // REEMPLAZAR FOOTER ANTIGUO
+  const footerAnterior = document.querySelector(
+    "body > footer"
+  );
 
-  if (anterior) {
-    anterior.replaceWith(footer);
+  if (footerAnterior) {
+    footerAnterior.replaceWith(footer);
   } else {
     document.body.appendChild(footer);
   }
 
-  // ENVIAR COMENTARIO A LA API EXISTENTE
-  const form = document.getElementById(
+  // ========================================
+  // FORMULARIO DE COMENTARIOS
+  // ========================================
+
+  const formulario = document.getElementById(
     "astroFooterCommentForm"
   );
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  formulario.addEventListener(
+    "submit",
+    async (event) => {
 
-    const nombre = document.getElementById(
-      "astroFooterNombre"
-    ).value.trim();
+      event.preventDefault();
 
-    const email = document.getElementById(
-      "astroFooterEmail"
-    ).value.trim();
+      const nombre = document.getElementById(
+        "astroFooterNombre"
+      ).value.trim();
 
-    const mensaje = document.getElementById(
-      "astroFooterMensaje"
-    ).value.trim();
+      const email = document.getElementById(
+        "astroFooterEmail"
+      ).value.trim();
 
-    const estado = document.getElementById(
-      "astroFooterEstado"
-    );
+      const mensaje = document.getElementById(
+        "astroFooterMensaje"
+      ).value.trim();
 
-    const boton = form.querySelector('button[type="submit"]');
+      const estado = document.getElementById(
+        "astroFooterEstado"
+      );
 
-    if (!nombre || !email || !mensaje) return;
+      const boton = formulario.querySelector(
+        'button[type="submit"]'
+      );
 
-    boton.disabled = true;
-    estado.textContent = "Enviando comentario...";
-    estado.style.color = "#c4b5fd";
+      // VALIDAR DATOS
+      if (!nombre || !email || !mensaje) {
+        estado.textContent =
+          "Completa todos los campos.";
 
-    try {
-      const respuesta = await fetch("/api/contacto", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          nombre,
-          email,
-          asunto: "Otros",
-          mensaje
-        })
-      });
-
-      if (!respuesta.ok) {
-        throw new Error("No se pudo enviar el comentario.");
+        estado.style.color = "#f87171";
+        return;
       }
 
-      estado.textContent = "¡Comentario enviado correctamente!";
-      estado.style.color = "#4ade80";
-      form.reset();
+      boton.disabled = true;
+      estado.textContent = "Enviando comentario...";
+      estado.style.color = "#c4b5fd";
 
-    } catch (error) {
-      estado.textContent =
-        "Error al enviar. Intenta nuevamente.";
+      try {
 
-      estado.style.color = "#f87171";
+        // API EXISTENTE DE ASTRO BARBERIA
+        const respuesta = await fetch(
+          "/api/contacto",
+          {
+            method: "POST",
 
-      console.error("Error en comentarios:", error);
+            headers: {
+              "Content-Type": "application/json"
+            },
 
-    } finally {
-      boton.disabled = false;
+            body: JSON.stringify({
+              nombre,
+              email,
+              asunto: "Otros",
+              mensaje
+            })
+          }
+        );
+
+        if (!respuesta.ok) {
+          throw new Error(
+            "No se pudo enviar el comentario."
+          );
+        }
+
+        estado.textContent =
+          "¡Comentario enviado correctamente!";
+
+        estado.style.color = "#4ade80";
+
+        formulario.reset();
+
+      } catch (error) {
+
+        console.error(
+          "Error enviando comentario:",
+          error
+        );
+
+        estado.textContent =
+          "Error al enviar. Intenta nuevamente.";
+
+        estado.style.color = "#f87171";
+
+      } finally {
+
+        boton.disabled = false;
+
+      }
+
     }
-  });
+  );
 
 })();
