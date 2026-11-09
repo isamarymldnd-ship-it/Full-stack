@@ -1,9 +1,7 @@
 
 const API_URL = "/api";
 
-// ======================================
 // ASTRO BARBERÍA - FUNCIONES GENERALES
-// ======================================
 
 // COMPROBAR EXPIRACIÓN DEL TOKEN
 function tokenNoExpirado(token) {
@@ -54,9 +52,7 @@ function cerrarSesion() {
     window.location.replace("signin.html");
 }
 
-// ======================================
 // MENÚ DE SESIÓN - SIGN IN / MI PERFIL
-// ======================================
 
 function actualizarMenuSesion() {
     const token = obtenerToken();
@@ -115,9 +111,7 @@ window.addEventListener(
     actualizarMenuSesion
 );
 
-// ======================================
 // LEER RESPUESTAS DEL SERVIDOR
-// ======================================
 
 async function leerRespuesta(respuesta) {
     const tipo = respuesta.headers.get(
@@ -143,9 +137,7 @@ async function leerRespuesta(respuesta) {
     return datos;
 }
 
-// ======================================
 // CITAS - SUCURSALES Y HORARIOS
-// ======================================
 
 const formCita = document.getElementById(
     "formCita"
@@ -182,9 +174,7 @@ function obtenerHoraPR() {
     };
 }
 
-// ======================================
 // FORMULARIO DE CITAS
-// ======================================
 
 if (formCita) {
     const campoSucursal =
@@ -313,9 +303,7 @@ if (formCita) {
         actualizarHorarios();
     }
 
-    // ==================================
     // REGISTRAR CITA
-    // ==================================
 
     formCita.addEventListener(
         "submit",
@@ -429,9 +417,7 @@ if (formCita) {
     cargarCitas();
 }
 
-// ======================================
 // CONSULTAR CITAS DEL USUARIO
-// ======================================
 
 async function cargarCitas() {
     if (!listaCitas) return;
@@ -550,9 +536,7 @@ async function cargarCitas() {
     }
 }
 
-// ======================================
 // ELIMINAR CITA
-// ======================================
 
 async function eliminarCita(id) {
     const token = obtenerToken();
@@ -600,9 +584,7 @@ async function eliminarCita(id) {
     }
 }
 
-// ======================================
 // CONTACTO
-// ======================================
 
 const contactForm = document.getElementById(
     "contactForm"
@@ -691,9 +673,7 @@ if (contactForm) {
     );
 }
 
-// ======================================
 // MEMBRESÍAS
-// ======================================
 
 // SELECCIONAR PLAN
 function seleccionarPlan(plan) {
@@ -703,7 +683,7 @@ function seleccionarPlan(plan) {
 
     const planesValidos = [
         "Basic",
-        "Gold",
+        "Pro",
         "Premium"
     ];
 
@@ -801,9 +781,7 @@ if (formMembresia) {
     );
 }
 
-// ======================================
 // TIENDA Y CARRITO
-// ======================================
 
 let carrito = [];
 let productosDisponibles = [];
@@ -837,9 +815,7 @@ async function cargarProductosTienda() {
     }
 }
 
-// ======================================
 // AGREGAR PRODUCTO AL CARRITO
-// ======================================
 
 function addToCart(nombre, precio) {
     const producto = productosDisponibles.find(
@@ -878,9 +854,7 @@ function addToCart(nombre, precio) {
     actualizarCarrito();
 }
 
-// ======================================
 // ACTUALIZAR CARRITO
-// ======================================
 
 function actualizarCarrito() {
     const cartList = document.getElementById(
@@ -933,27 +907,21 @@ function actualizarCarrito() {
         total.toFixed(2);
 }
 
-// ======================================
 // ELIMINAR PRODUCTO
-// ======================================
 
 function eliminarProducto(index) {
     carrito.splice(index, 1);
     actualizarCarrito();
 }
 
-// ======================================
 // VACIAR CARRITO
-// ======================================
 
 function vaciarCarrito() {
     carrito = [];
     actualizarCarrito();
 }
 
-// ======================================
 // ENVIAR ORDEN
-// ======================================
 
 async function enviarOrden() {
     if (enviandoOrden) return;
@@ -1077,9 +1045,7 @@ if (document.getElementById("cartList")) {
     cargarProductosTienda();
 }
 
-// ======================================
 // GALERÍA
-// ======================================
 
 function filtrarGaleria(categoria) {
     const imagenes = document.querySelectorAll(
