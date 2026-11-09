@@ -21,7 +21,7 @@ const membresiaSchema = new mongoose.Schema(
 
         plan: {
             type: String,
-            enum: ["Basic", "Gold", "Premium"],
+            enum: ["Basic", "Pro", "Premium"],
             required: true
         },
 

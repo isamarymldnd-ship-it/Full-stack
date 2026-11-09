@@ -12,7 +12,7 @@ const router = express.Router();
 
 const precios = {
     Basic: 15,
-    Gold: 30,
+    Pro: 30,
     Premium: 50
 };
 

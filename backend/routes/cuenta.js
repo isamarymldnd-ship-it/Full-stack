@@ -15,7 +15,7 @@ router.use(protegerRuta);
 
 const PRECIOS = Object.freeze({
     Basic: 15,
-    Gold: 30,
+    Pro: 30,
     Premium: 50
 });
 
