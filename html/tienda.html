@@ -3,19 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tienda | Astro</title>
+  <title>Tienda | Astro Barbería</title>
   <link rel="stylesheet" href="../css/stile.css">
-   <link rel="icon" type="image/x-icon" href="../imagen/2.png">
+  <link rel="icon" type="image/png" href="../imagen/2.png">
+
+  <style>
+    .astro-footer__inner {
+      max-width: 68rem;
+      margin-inline: auto;
+      text-align: left;
+    }
+
+    .astro-footer__contact {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+    }
+
+    .astro-footer__arrow {
+      margin-inline-start: auto;
+    }
+
+    .astro-footer__grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-block: 1.25rem;
+    }
+
+    .astro-footer__cards,
+    .astro-footer__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      padding: 0;
+      margin-block: 0.5rem;
+      list-style: none;
+    }
+
+    .astro-footer__copyright {
+      display: block;
+      margin-top: 1rem;
+      text-align: center;
+    }
+
+    .astro-payment {
+      margin-top: 1.25rem;
+      scroll-margin-top: 10rem;
+    }
+
+    .astro-payment > .btn {
+      margin-top: 0.75rem;
+    }
+
+    .astro-payment__status:not(:empty) {
+      margin-top: 0.75rem;
+    }
+
+    .astro-payment-dialog {
+      position: fixed;
+      inset: 0;
+      width: min(28rem, calc(100% - 2rem));
+      max-height: calc(100% - 2rem);
+      margin: auto;
+      padding: 1.25rem;
+      border-radius: 0.85rem;
+    }
+
+    .astro-payment-dialog__form {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .astro-payment-dialog__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 640px) {
+      .astro-footer__grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
 
 <header>
-   <img src="../imagen/2.png" alt="Astro" class="logo">
-   <script src="astro-footer.js" defer></script>
+  <img src="../imagen/2.png" alt="Astro" class="logo">
+
   <nav>
     <a href="home.html">Home</a>
     <a href="about.html">About</a>
-    <a href="tienda.html">Shop</a>
+    <a href="tienda.html" aria-current="page">Shop</a>
     <a href="cita.html">Appointment</a>
     <a href="membresia.html">Membership</a>
     <a href="contacto.html">Contact</a>
@@ -24,13 +108,17 @@
   </nav>
 </header>
 
-<section class="section">
+<main class="section">
   <h1>Nuestros Productos</h1>
   <p class="shop-subtitle">Explora nuestros productos premium para cuidado personal.</p>
 
-  <div class="shop-grid">
+  <p id="estadoCatalogo" role="status">Cargando catálogo…</p>
+  <button class="btn secondary" type="button" id="reintentarCatalogo"
+          onclick="cargarProductosTienda()" style="display: none">
+    Reintentar catálogo
+  </button>
 
-    <!-- PRODUCT 1 -->
+  <div class="shop-grid">
     <div class="product hover-card">
       <div class="card-3d">
         <img src="../imagen/maquina.jpg" alt="Feather Razor">
@@ -39,13 +127,12 @@
       <div class="product-info">
         <h2>Feather Razor</h2>
         <p>$15.00</p>
-        <button class="btn" onclick="addToCart('Feather Razor', 15)">
+        <button class="btn" type="button" onclick="addToCart('Feather Razor', 15)">
           Agregar al carrito
         </button>
       </div>
     </div>
 
-    <!-- PRODUCT 2 -->
     <div class="product hover-card">
       <div class="card-3d">
         <img src="../imagen/wax.jpg" alt="Wax Bowl">
@@ -54,13 +141,12 @@
       <div class="product-info">
         <h2>Wax Bowl</h2>
         <p>$5.00</p>
-        <button class="btn" onclick="addToCart('Wax Bowl', 5)">
+        <button class="btn" type="button" onclick="addToCart('Wax Bowl', 5)">
           Agregar al carrito
         </button>
       </div>
     </div>
 
-    <!-- PRODUCT 3 -->
     <div class="product hover-card">
       <div class="card-3d">
         <img src="../imagen/tijeras.jpg" alt="Tijeras de barbero">
@@ -69,18 +155,15 @@
       <div class="product-info">
         <h2>Tijeras de barbero</h2>
         <p>$8.00</p>
-        <button class="btn" onclick="addToCart('Tijeras de barbero', 8)">
+        <button class="btn" type="button" onclick="addToCart('Tijeras de barbero', 8)">
           Agregar al carrito
         </button>
       </div>
     </div>
-
   </div>
 
-  <!-- CARRITO -->
   <div class="cart-box">
-    <h2> Carrito</h2>
-
+    <h2>Carrito</h2>
     <ul id="cartList"></ul>
 
     <p class="cart-total">
@@ -93,6 +176,7 @@
       name="clienteOrden"
       placeholder="Tu nombre"
       aria-label="Nombre del cliente"
+      autocomplete="name"
     >
 
     <input
@@ -101,19 +185,131 @@
       name="telefonoOrden"
       placeholder="Tu teléfono"
       aria-label="Teléfono del cliente"
+      autocomplete="tel"
     >
 
     <div class="cart-buttons">
-      <button class="btn" onclick="enviarOrden()">Enviar orden</button>
-      <button class="btn secondary" onclick="vaciarCarrito()">Vaciar carrito</button>
+      <button class="btn" type="button" onclick="enviarOrden()">Enviar orden</button>
+      <button class="btn secondary" type="button" onclick="vaciarCarrito()">Vaciar carrito</button>
     </div>
+
+    <section class="astro-payment" id="pago" aria-labelledby="pago-demo-titulo">
+      <h2 id="pago-demo-titulo">Pago de demostración</h2>
+      <button class="btn" type="button" id="pago-demo-abrir">Probar pago</button>
+      <p class="astro-payment__status" id="pago-demo-estado" role="status"></p>
+    </section>
   </div>
+</main>
 
-</section>
+<dialog
+  class="astro-payment-dialog"
+  id="pago-demo-dialogo"
+  aria-labelledby="pago-demo-dialogo-titulo"
+>
+  <h2 id="pago-demo-dialogo-titulo">Confirmar pago de prueba</h2>
+  <p>Total simulado <strong id="pago-demo-monto"></strong></p>
 
+  <form class="astro-payment-dialog__form" id="pago-demo-formulario">
+    <label for="pago-demo-metodo">Método de pago</label>
+
+    <select id="pago-demo-metodo" required>
+      <option value="">Selecciona una tarjeta</option>
+      <option>Visa</option>
+      <option>Mastercard</option>
+      <option>American Express</option>
+    </select>
+
+    <div class="astro-payment-dialog__actions">
+      <button class="btn" type="submit">Confirmar simulación</button>
+      <button class="btn secondary" type="button" id="pago-demo-cancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="astro-footer">
+  <div class="astro-footer__inner">
+    <a class="btn astro-footer__contact" href="contacto.html">
+      <span aria-hidden="true">✉</span>
+      <span>Contáctanos</span>
+      <span class="astro-footer__arrow" aria-hidden="true">→</span>
+    </a>
+
+    <div class="astro-footer__grid">
+      <div>
+        <h2>Métodos de pago</h2>
+        <ul class="astro-footer__cards" aria-label="Tarjetas de ejemplo">
+          <li>Visa</li>
+          <li>Mastercard</li>
+          <li>American Express</li>
+        </ul>
+        <a href="#pago">Probar el pago en la tienda</a>
+      </div>
+
+      <div>
+        <h2>Atención al cliente</h2>
+        <ul class="astro-footer__links">
+          <li><a href="cita.html">Reservar cita</a></li>
+          <li><a href="contacto.html">Contacto</a></li>
+          <li><a href="about.html">Sucursales</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="astro-footer__about">
+      <h2>Quiénes somos</h2>
+      <strong>Astro Barbería</strong>
+      <p>Fajardo · Ponce · Mayagüez, Puerto Rico</p>
+    </div>
+
+    <small class="astro-footer__copyright">© 2026 Astro Barbería</small>
+  </div>
+</footer>
 
 <script src="app.js"></script>
 <script src="menu-sesion.js"></script>
 <script src="astro-experiencia.js"></script>
+
+<script>
+  (() => {
+    const abrir = document.getElementById("pago-demo-abrir");
+    const cancelar = document.getElementById("pago-demo-cancelar");
+    const dialogo = document.getElementById("pago-demo-dialogo");
+    const formulario = document.getElementById("pago-demo-formulario");
+    const metodo = document.getElementById("pago-demo-metodo");
+    const monto = document.getElementById("pago-demo-monto");
+    const estado = document.getElementById("pago-demo-estado");
+    const totalCarrito = document.getElementById("total");
+
+    const formato = new Intl.NumberFormat("es-PR", {
+      style: "currency",
+      currency: "USD"
+    });
+
+    abrir.addEventListener("click", () => {
+      const importe = Number(totalCarrito.textContent.replace(/[$,\s]/g, ""));
+
+      if (!Number.isFinite(importe) || importe <= 0) {
+        estado.textContent = "Agrega un producto al carrito para probar el pago.";
+        return;
+      }
+
+      estado.textContent = "";
+      formulario.reset();
+      monto.textContent = formato.format(importe);
+      dialogo.showModal();
+    });
+
+    cancelar.addEventListener("click", () => {
+      dialogo.close();
+    });
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      dialogo.close();
+      estado.textContent = `Pago simulado con ${metodo.value} por ${monto.textContent}.`;
+    });
+  })();
+</script>
+
 </body>
 </html>

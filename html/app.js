@@ -789,29 +789,46 @@ let enviandoOrden = false;
 
 // CARGAR PRODUCTOS
 async function cargarProductosTienda() {
-    try {
-        const respuesta = await fetch(
-            `${API_URL}/productos`
-        );
+    const aviso = document.getElementById("estadoCatalogo");
+    const reintentar = document.getElementById("reintentarCatalogo");
+    const botones = document.querySelectorAll(".shop-grid button");
 
-        const productos = await leerRespuesta(
-            respuesta
-        );
+    if (aviso) aviso.textContent = "Cargando catálogo…";
+    if (reintentar) reintentar.style.display = "none";
+    botones.forEach(boton => { boton.disabled = true; });
+
+    try {
+        const respuesta = await fetch(`${API_URL}/productos`);
+        const productos = await leerRespuesta(respuesta);
+        if (!Array.isArray(productos)) {
+            throw new Error("La API no devolvió una lista de productos.");
+        }
 
         productosDisponibles = productos;
 
-        console.log(
-            "Productos disponibles:",
-            productosDisponibles
-        );
+        botones.forEach(boton => {
+            const nombre = boton.closest(".product-info")?.querySelector("h2")?.textContent.trim();
+            const producto = productosDisponibles.find(item =>
+                item.nombre === nombre && item.activo !== false
+            );
+            boton.disabled = !producto || Number(producto.stock) <= 0;
 
+            if (producto) {
+                const precio = boton.closest(".product-info")?.querySelector("p");
+                if (precio) precio.textContent = `$${Number(producto.precio).toFixed(2)}`;
+            }
+        });
+
+        if (aviso) {
+            aviso.textContent = Array.from(botones).some(boton => !boton.disabled)
+                ? ""
+                : "No hay productos disponibles para agregar al carrito.";
+        }
     } catch (error) {
-        console.error(
-            "Error cargando productos:",
-            error
-        );
-
         productosDisponibles = [];
+        console.error("Error cargando productos:", error);
+        if (aviso) aviso.textContent = "No se pudo cargar el catálogo. Pulsa Reintentar catálogo.";
+        if (reintentar) reintentar.style.display = "inline-block";
     }
 }
 

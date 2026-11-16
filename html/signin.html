@@ -409,7 +409,7 @@
 
         <div
           id="turnstileBox"
-          class="astro-turnstile"
+          class="astro-turnstile" role="group"
           aria-label="Security verification"
         ></div>
 
@@ -438,8 +438,8 @@
         </p>
 
         <img
-          id="qr2fa"
-          class="twofactor-qr"
+          id="qr2fa" src="../imagen/2.png" hidden
+          class="twofactor-qr astro-hidden"
           alt="Código QR de Google Authenticator"
         >
 
@@ -619,14 +619,14 @@
 
   <!-- IMAGEN LATERAL -->
 
-  <section class="signin-hero">
+  <div class="signin-hero">
     <div
         class="signin-image"
         role="img"
         aria-label="Imagen de Astro Barbería"
         style="min-height: 550px; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('../imagen/Wisin%20%26%20Yandel.jpg') center/cover no-repeat;"
     ></div>
-</section>
+</div>
 
 </main>
 
@@ -1276,7 +1276,7 @@ async function configurarGoogleAuthenticator() {
       true
     );
 
-    el("qr2fa").src = datos.qr;
+    el("qr2fa").src = datos.qr; el("qr2fa").hidden = false; el("qr2fa").classList.remove("astro-hidden");
 
     el("manualKey").textContent =
       datos.claveManual;

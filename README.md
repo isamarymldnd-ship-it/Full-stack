@@ -152,3 +152,11 @@ El proyecto representa una aplicación práctica de las tecnologías Full Stack 
 **Proyecto:** Astro Barbería
 
 **Tipo:** Proyecto final académico
+
+## Tienda, inventario y pago de demostración
+
+- La tienda consulta el catálogo mediante GET /api/productos y permite reintentar si la consulta falla.
+- El 16 de noviembre de 2026 se verificaron 30 unidades de Feather Razor, Wax Bowl y Tijeras de barbero en MongoDB Atlas.
+- Probar pago usa el total del carrito en una simulación sin cargos. Enviar orden registra el pedido mediante la API.
+- Para probar en Windows, entra a backend, ejecuta `npm start` y abre `/html/tienda.html` en el puerto que indique la terminal.
+- Valida los archivos fuente con el [Nu HTML Checker de W3C](https://validator.w3.org/nu/).
