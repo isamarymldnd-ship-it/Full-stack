@@ -521,6 +521,14 @@ async function cargarCitas() {
                 () => eliminarCita(cita._id)
             );
 
+            const botonReprogramar = document.createElement("button");
+            botonReprogramar.type = "button";
+            botonReprogramar.className = "btn";
+            botonReprogramar.textContent = "Reprogramar";
+            botonReprogramar.addEventListener("click", () => {
+                abrirEditorCita(cita, item, botonReprogramar);
+            });
+            item.appendChild(botonReprogramar);
             item.appendChild(botonEliminar);
             listaCitas.appendChild(item);
         });
@@ -1079,4 +1087,91 @@ function filtrarGaleria(categoria) {
             img.style.display = "none";
         }
     });
+}
+
+// REPROGRAMAR CITA
+function abrirEditorCita(cita, tarjeta, boton) {
+    const formulario = document.createElement("form");
+    formulario.innerHTML = `
+        <label>Nueva fecha <input name="fecha" type="date" required></label>
+        <label>Nueva hora <select name="hora" required></select></label>
+        <button class="btn" type="submit">Guardar cambios</button>
+        <button class="btn secondary" type="button">Cancelar</button>
+        <p role="status"></p>
+    `;
+
+    const campoFecha = formulario.elements.namedItem("fecha");
+    const campoHora = formulario.elements.namedItem("hora");
+    const guardar = formulario.querySelector('[type="submit"]');
+    const cancelar = formulario.querySelector('[type="button"]');
+    const aviso = formulario.querySelector('[role="status"]');
+
+    const ahora = obtenerHoraPR();
+    campoFecha.min = ahora.fecha;
+    campoFecha.value = cita.fecha >= ahora.fecha ? cita.fecha : ahora.fecha;
+
+    for (let h = 9; h <= 17; h++) {
+        const hora = `${String(h).padStart(2, "0")}:00`;
+        campoHora.add(new Option(hora, hora));
+    }
+    campoHora.value = cita.hora;
+
+    function cerrarEditor() {
+        formulario.remove();
+        boton.disabled = false;
+        boton.focus();
+    }
+
+    cancelar.addEventListener("click", cerrarEditor);
+
+    formulario.addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        const token = obtenerToken();
+        if (!token) {
+            aviso.textContent = "Inicia sesión para reprogramar tu cita.";
+            return;
+        }
+
+        const fecha = campoFecha.value;
+        const hora = campoHora.value;
+        const actual = obtenerHoraPR();
+
+        if (fecha < actual.fecha || (fecha === actual.fecha && hora <= actual.hora)) {
+            aviso.textContent = "Escoge una fecha y hora futuras.";
+            return;
+        }
+
+        guardar.disabled = true;
+        cancelar.disabled = true;
+        aviso.textContent = "Guardando cambios…";
+
+        try {
+            const respuesta = await fetch(
+                `${API_URL}/citas/${encodeURIComponent(cita._id)}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ fecha, hora })
+                }
+            );
+            await leerRespuesta(respuesta);
+        } catch (error) {
+            aviso.textContent = error.message;
+            guardar.disabled = false;
+            cancelar.disabled = false;
+            return;
+        }
+
+        cerrarEditor();
+        await cargarCitas();
+        alert("Cita reprogramada correctamente.");
+    });
+
+    boton.disabled = true;
+    tarjeta.appendChild(formulario);
+    campoFecha.focus();
 }
