@@ -7,6 +7,10 @@ const mongoose = require("mongoose");
 
 const membresiaSchema = new mongoose.Schema(
     {
+        usuario: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User"
+        },
         nombre: {
             type: String,
             required: true,
@@ -33,7 +37,7 @@ const membresiaSchema = new mongoose.Schema(
 
         estado: {
             type: String,
-            enum: ["pendiente", "activa", "cancelada"],
+            enum: ["pendiente", "activa", "cancelada", "rechazada"],
             default: "pendiente"
         }
     },

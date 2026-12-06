@@ -17,6 +17,7 @@
     "mongoose": "^9.11.2",
     "qrcode": "^1.5.4",
     "serverless-http": "^4.0.0",
-    "speakeasy": "^2.0.0"
+    "speakeasy": "^2.0.0",
+    "stripe": "^23.2.0"
   }
 }

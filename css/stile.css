@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap");
+
 
 /* ==========================================
    ASTRO BARBERIA - CSS PRINCIPAL
@@ -82,7 +84,7 @@ nav a:hover::after {
   background: radial-gradient(
     125% 125% at 50% 10%,
     #000000 40%,
-    #4f46e5 100%
+    #1d4ed8 100%
   );
 }
 
@@ -104,7 +106,7 @@ nav a:hover::after {
   z-index: -1;
   background: radial-gradient(
     circle 900px at 100% 200px,
-    rgba(180, 120, 255, 0.35),
+    rgba(96,165,250,0.35),
     transparent
   );
 }
@@ -116,8 +118,8 @@ nav a:hover::after {
   margin-bottom: 20px;
   color: white;
   text-shadow:
-    0 0 20px rgba(79, 70, 229, 0.45),
-    0 0 50px rgba(99, 102, 241, 0.25);
+    0 0 20px rgba(0,119,255,0.45),
+    0 0 50px rgba(0,119,255,0.25);
 }
 
 .hero h1 span {
@@ -145,16 +147,16 @@ nav a:hover::after {
   font-size: 1rem;
   font-weight: 700;
   border: 1px solid rgba(255,255,255,0.08);
-  background: linear-gradient(135deg, #60a5fa, #4f46e5);
+  background: linear-gradient(135deg, #60a5fa, #1d4ed8);
   box-shadow:
-    0 10px 30px rgba(79,70,229,0.35),
+    0 10px 30px rgba(0,119,255,0.35),
     inset 0 1px 0 rgba(255,255,255,0.15);
   transition: all 0.35s ease;
 }
 
 .hero-buttons .btn:hover {
   transform: translateY(-6px) scale(1.03);
-  box-shadow: 0 18px 40px rgba(79,70,229,0.45);
+  box-shadow: 0 18px 40px rgba(0,119,255,0.45);
 }
 
 /* BOTONES GENERALES */
@@ -571,7 +573,7 @@ nav a:hover::after {
 }
 
 .signin-card input:focus {
-  border-color: #8b5cf6;
+  border-color: #0077ff;
 }
 
 .password-box {
@@ -597,7 +599,7 @@ nav a:hover::after {
 
 .signin-options a,
 .create-account a {
-  color: #8b5cf6;
+  color: #0077ff;
   text-decoration: none;
 }
 
@@ -678,7 +680,7 @@ nav a:hover::after {
   border-radius: 30px;
   background:
     linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)),
-    url("../imagen/Wisin\ &\ Yandel.jpg") center/cover no-repeat;
+    url("../imagen/astro_signin_azul.jpg") center/cover no-repeat;
 }
 
 .testimonial-box {
@@ -876,12 +878,12 @@ footer {
 ========================================== */
 
 :root {
-  --astro-violeta: #8b5cf6;
-  --astro-violeta-claro: #c4b5fd;
-  --astro-fondo: #0d0b12;
-  --astro-superficie: #1c1626;
-  --astro-borde: #49375f;
-  --astro-texto-suave: #c5bacf;
+  --astro-violeta: #0077ff;
+  --astro-violeta-claro: #93c5fd;
+  --astro-fondo: #0b0f17;
+  --astro-superficie: #161d29;
+  --astro-borde: #334155;
+  --astro-texto-suave: #cbd5e1;
 }
 
 /* HOME */
@@ -904,10 +906,10 @@ footer {
   background:
     radial-gradient(
       circle at 75% 25%,
-      rgba(139, 92, 246, .25),
+      rgba(0, 119, 255, .25),
       transparent 55%
     ),
-    linear-gradient(135deg, #110e19, #1a1028);
+    linear-gradient(135deg, #0b1019, #101b2b);
 }
 
 .home-page .hero::before {
@@ -917,14 +919,14 @@ footer {
 .home-page .hero::after {
   background: radial-gradient(
     circle at 75% 40%,
-    rgba(139, 92, 246, .2),
+    rgba(0, 119, 255, .2),
     transparent 60%
   );
 }
 
 .home-page .hero h1 {
   color: #fff;
-  text-shadow: 0 8px 32px rgba(139, 92, 246, .3);
+  text-shadow: 0 8px 32px rgba(0, 119, 255, .3);
 }
 
 .home-page .hero p {
@@ -933,7 +935,7 @@ footer {
 }
 
 .home-page .hero-buttons .btn {
-  background: #282034;
+  background: #1e293b;
   border: 1px solid var(--astro-borde);
   border-radius: 30px;
   box-shadow: none;
@@ -943,16 +945,16 @@ footer {
 .home-page .hero-buttons .btn:first-child {
   background: linear-gradient(
     135deg,
-    #7137d2,
+    #2563eb,
     var(--astro-violeta)
   );
   border-color: transparent;
 }
 
 .home-page .hero-buttons .btn:hover {
-  background: #7137d2;
+  background: #2563eb;
   transform: translateY(-3px);
-  box-shadow: 0 10px 25px rgba(139, 92, 246, .25);
+  box-shadow: 0 10px 25px rgba(0, 119, 255, .25);
 }
 
 .home-page .section h2 {
@@ -960,8 +962,8 @@ footer {
 }
 
 .home-page .section .card {
-  background: linear-gradient(145deg, #211a2d, #17131d);
-  border: 1px solid #392d49;
+  background: linear-gradient(145deg, #172033, #111827);
+  border: 1px solid #1e293b;
   border-radius: 22px;
 }
 
@@ -980,10 +982,10 @@ footer {
 
 /* FOOTER: COMENTARIOS Y REDES SOCIALES */
 footer.astro-footer-simple {
-  background: #111015;
+  background: #111827;
   color: #fff;
   padding: 55px 6% 25px;
-  border-top: 1px solid #34263f;
+  border-top: 1px solid #1e293b;
   margin-top: 55px;
   text-align: left;
 }
@@ -1025,7 +1027,7 @@ footer.astro-footer-simple {
 .astro-footer-comentarios textarea {
   width: 100%;
   padding: 14px;
-  background: #272033;
+  background: #1e293b;
   color: #fff;
   border: 1px solid var(--astro-borde);
   border-radius: 12px;
@@ -1041,7 +1043,7 @@ footer.astro-footer-simple {
 .astro-footer-comentarios input:focus,
 .astro-footer-comentarios textarea:focus {
   border-color: var(--astro-violeta-claro);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, .15);
+  box-shadow: 0 0 0 3px rgba(0, 119, 255, .15);
 }
 
 .astro-footer-comentarios button {
@@ -1056,7 +1058,7 @@ footer.astro-footer-simple {
 }
 
 .astro-footer-comentarios button:hover {
-  background: #7137d2;
+  background: #2563eb;
 }
 
 .astro-footer-comentarios button:disabled {
@@ -1082,9 +1084,9 @@ footer.astro-footer-simple {
   justify-content: center;
   padding: 12px 18px;
   border-radius: 25px;
-  background: #272033;
+  background: #1e293b;
   border: 1px solid var(--astro-borde);
-  color: #e0d0ff;
+  color: #dbeafe;
   text-decoration: none;
   transition: background .25s, transform .25s;
 }
@@ -1099,8 +1101,8 @@ footer.astro-footer-simple {
   max-width: 1150px;
   margin: 35px auto 0;
   padding-top: 20px;
-  border-top: 1px solid #352942;
-  color: #aaa0b9;
+  border-top: 1px solid #1e293b;
+  color: #94a3b8;
   text-align: center;
   font-size: 13px;
 }
@@ -1186,7 +1188,7 @@ footer.astro-footer-simple {
 }
 
 .astro-footer-redes p {
-  color: #c5bacf;
+  color: #cbd5e1;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -1204,16 +1206,16 @@ footer.astro-footer-simple {
   gap: 5px;
   padding: 13px 18px;
   border-radius: 15px;
-  background: #292135;
-  border: 1px solid #49375f;
-  color: #e6dcff;
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #dbeafe;
   font-size: 14px;
   font-weight: 600;
   cursor: default;
 }
 
 .astro-footer-social .red-social small {
-  color: #b39ed0;
+  color: #93c5fd;
   font-size: 11px;
   font-weight: 400;
 }
@@ -1228,5 +1230,41 @@ footer.astro-footer-simple {
 .astro-footer-info {
   margin-top: 35px;
   padding-top: 20px;
-  border-top: 1px solid #49375f;
+  border-top: 1px solid #334155;
 }
+
+
+/* ASTRO TIPOGRAFIA AZUL */
+
+body,
+button,
+input,
+textarea,
+select {
+    font-family: "Barlow", Arial, sans-serif;
+}
+
+body {
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: "Barlow Condensed", Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.3px;
+}
+
+button,
+.btn {
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+/* FIN ASTRO TIPOGRAFIA AZUL */

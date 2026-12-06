@@ -17,6 +17,7 @@ const productosRoutes = require("./routes/productos");
 const ordenesRoutes = require("./routes/ordenes");
 const membresiasRoutes = require("./routes/membresias");
 const contactoRoutes = require("./routes/contacto");
+const { router: pagosRoutes, webhookStripe } = require("./routes/pagos");
 
 // ======================================
 // CONEXIÓN A MONGODB
@@ -36,6 +37,7 @@ const PORT = process.env.PORT || 3000;
 // ======================================
 
 app.use(cors());
+app.post("/api/pagos/webhook", express.raw({ type: "application/json" }), webhookStripe);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -54,6 +56,7 @@ app.use("/api/productos", productosRoutes);
 
 // Órdenes / Pedidos
 app.use("/api/ordenes", ordenesRoutes);
+app.use("/api/pagos", pagosRoutes);
 
 // Membresías
 app.use("/api/membresias", membresiasRoutes);

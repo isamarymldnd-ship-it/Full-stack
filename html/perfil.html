@@ -361,6 +361,27 @@
             }
         }
 
+
+        /* Solicitudes: esta sección solo se revela tras verificar rol admin en la API */
+        .admin-solicitud {
+            background: #101016;
+            border: 1px solid #393342;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 14px;
+        }
+        .admin-solicitud strong { color: #e9e0ff; }
+        .admin-solicitud p { color: #b6b3c1; margin: 8px 0; overflow-wrap: anywhere; }
+        .admin-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .admin-acciones button {
+            color: white; border: 0; border-radius: 9px; padding: 10px 17px;
+            cursor: pointer; font-weight: 600;
+        }
+        .admin-aprobar { background: #167c51; }
+        .admin-rechazar { background: #9e394c; }
+        .admin-acciones button:disabled { opacity: .55; cursor: not-allowed; }
+        #adminMembresiasEstado { color: #c4b8d9; margin: 10px 0; }
+
     </style>
 </head>
 
@@ -623,6 +644,14 @@
 
                 </section>
 
+
+                <!-- Exclusivo del administrador; oculto hasta confirmar el rol en el servidor -->
+                <section id="adminMembresias" class="perfil-tarjeta perfil-oculto" aria-label="Solicitudes de membresías">
+                    <h2>Solicitudes de membresías</h2>
+                    <p id="adminMembresiasEstado" role="status" aria-live="polite">Cargando solicitudes...</p>
+                    <div id="adminMembresiasLista"></div>
+                </section>
+
                 <!-- ACCESOS RÁPIDOS -->
 
                 <section class="perfil-tarjeta">
@@ -809,6 +838,11 @@ function mostrarPerfil(usuario) {
             "Autenticación de dos factores no activada.";
     }
 
+    if (usuario.rol === "admin") {
+        document.getElementById("adminMembresias").classList.remove("perfil-oculto");
+        cargarSolicitudesAdmin();
+    }
+
     document.getElementById(
         "perfilCargando"
     ).style.display = "none";
@@ -885,6 +919,73 @@ async function cargarPerfil() {
     } catch (error) {
 
         mostrarErrorPerfil(error.message);
+    }
+}
+
+// ======================================
+// SOLICITUDES DE MEMBRESÍAS - SOLO ADMIN
+// ======================================
+async function cargarSolicitudesAdmin() {
+    const estado = document.getElementById("adminMembresiasEstado");
+    const lista = document.getElementById("adminMembresiasLista");
+    const token = obtenerTokenPerfil();
+    lista.replaceChildren();
+    estado.textContent = "Cargando solicitudes pendientes...";
+    try {
+        const respuesta = await fetch("/api/membresias/admin/pendientes", {
+            headers: { Authorization: `Bearer ${token}` }, cache: "no-store"
+        });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) throw new Error(datos.mensaje || "Error consultando solicitudes.");
+        const solicitudes = Array.isArray(datos.solicitudes) ? datos.solicitudes : [];
+        estado.textContent = solicitudes.length
+            ? `${solicitudes.length} solicitud(es) pendiente(s) de aprobación.`
+            : "No hay solicitudes pendientes.";
+        for (const solicitud of solicitudes) {
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "admin-solicitud";
+            const titulo = document.createElement("strong");
+            titulo.textContent = `${solicitud.nombre || "Cliente"} — ${solicitud.plan || "Plan"}`;
+            const detalle = document.createElement("p");
+            detalle.textContent = `Precio: $${solicitud.precio} / mes | Teléfono: ${solicitud.telefono || "No disponible"}`;
+            const fecha = document.createElement("p");
+            fecha.textContent = `Solicitada: ${formatearFecha(solicitud.createdAt)} | Estado: Pendiente`;
+            const acciones = document.createElement("div");
+            acciones.className = "admin-acciones";
+            for (const [accion, etiqueta, clase] of [
+                ["aprobar", "Aprobar", "admin-aprobar"],
+                ["rechazar", "Rechazar", "admin-rechazar"]
+            ]) {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = clase;
+                boton.textContent = etiqueta;
+                boton.addEventListener("click", async () => {
+                    if (!window.confirm(`¿Deseas ${accion} la solicitud de ${solicitud.nombre || "este cliente"} (${solicitud.plan})?`)) return;
+                    const botones = acciones.querySelectorAll("button");
+                    botones.forEach(b => b.disabled = true);
+                    estado.textContent = "Procesando solicitud...";
+                    try {
+                        const respuesta = await fetch(`/api/membresias/admin/${encodeURIComponent(solicitud._id)}/estado`, {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json", Authorization: `Bearer ${obtenerTokenPerfil()}` },
+                            body: JSON.stringify({ accion })
+                        });
+                        const datos = await respuesta.json();
+                        if (!respuesta.ok) throw new Error(datos.mensaje || "No se pudo procesar la solicitud.");
+                        await cargarSolicitudesAdmin();
+                    } catch (error) {
+                        estado.textContent = error.message;
+                        botones.forEach(b => b.disabled = false);
+                    }
+                });
+                acciones.appendChild(boton);
+            }
+            tarjeta.append(titulo, detalle, fecha, acciones);
+            lista.appendChild(tarjeta);
+        }
+    } catch (error) {
+        estado.textContent = error.message;
     }
 }
 

@@ -307,6 +307,11 @@ router.post("/membresia", async (req, res) => {
         });
 
     } catch (error) {
+        if (error && error.code === 11000) {
+            return res.status(409).json({
+                mensaje: "Ya tienes una membresia pendiente o activa."
+            });
+        }
         console.error(
             "Error registrando membresía:",
             error.message

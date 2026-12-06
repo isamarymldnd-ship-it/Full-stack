@@ -294,6 +294,12 @@ router.put("/:id", soloAdmin, async (req, res) => {
             });
         }
 
+        if (estado === "completada" && orden.estadoPago !== "pagado") {
+            return res.status(409).json({
+                mensaje: "No se puede completar una orden sin pago confirmado."
+            });
+        }
+
         orden.estado = estado;
         await orden.save();
 
@@ -350,6 +356,14 @@ router.patch("/:id/cancelar", async (req, res) => {
                     "No tienes permiso para cancelar esta orden."
                 );
                 error.statusCode = 403;
+                throw error;
+            }
+
+            if (orden.stripeSessionId) {
+                const error = new Error(
+                    "Esta orden tiene un proceso de pago iniciado."
+                );
+                error.statusCode = 409;
                 throw error;
             }
 

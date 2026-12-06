@@ -1,162 +1,140 @@
 # Astro Barbería
 
-## Descripción del proyecto
+Proyecto académico de Desarrollo Full Stack — Universidad Interamericana de Puerto Rico, Recinto de Fajardo.
 
-Astro Barbería es un sistema web desarrollado como proyecto final del curso de Desarrollo Full Stack. Su propósito es facilitar la administración de servicios y productos de una barbería mediante una plataforma que integra distintas funciones para clientes y administradores.
+**Estudiante:** Isamary Maldonado
+**Profesora:** Milagros Donato
+**Entrega:** 5 de diciembre de 2026
+**Sitio:** https://astro-barberia.netlify.app
 
-El sistema permite realizar registros de usuarios, gestionar citas, consultar productos, procesar órdenes y enviar solicitudes de membresías y mensajes de contacto. Para su desarrollo se implementó una arquitectura que conecta el frontend con un servidor backend y una base de datos MongoDB Atlas.
+## Descripción
 
-La aplicación se encuentra publicada en Netlify y puede accederse mediante el siguiente enlace: https://astro-barberia.netlify.app. El frontend se comunica con una API REST desarrollada con Node.js y Express, mientras que MongoDB Atlas permite almacenar la información del sistema. El acceso a la base de datos se configura mediante variables de entorno para evitar publicar credenciales privadas.
+Astro Barbería integra cuentas de clientes, citas, membresías, catálogo de productos, carrito, órdenes y pagos de prueba. El sistema usa HTML, CSS y JavaScript para el frontend; Node.js y Express para la API REST; y MongoDB Atlas para la persistencia.
 
-## Objetivo
+## Tecnologías
 
-Desarrollar una aplicación web funcional que integre tecnologías de frontend y backend, utilizando una API REST y una base de datos para almacenar y administrar información.
+- **Frontend:** HTML5, CSS3, JavaScript, Fetch API y JSON.
+- **Backend:** Node.js, Express, Mongoose, JWT, bcryptjs y dotenv.
+- **Protección:** roles de cliente/administrador, Cloudflare Turnstile y TOTP mediante Google Authenticator para administradores.
+- **Pagos:** Stripe Checkout y webhooks **en modo sandbox**.
+- **Publicación:** Netlify, GitHub y Tailscale Funnel.
 
-## Tecnologías utilizadas
+## Arquitectura real comprobada
 
-**Frontend**
-- HTML5
-- CSS3
-- JavaScript
-
-**Backend**
-- Node.js
-- Express.js
-- Mongoose
-- JWT
-- bcrypt
-
-**Base de datos**
-- MongoDB Atlas
-
-**Herramientas**
-- Visual Studio Code
-- Git
-- GitHub
-- Validadores W3C
-- Netlify (alojamiento del frontend y funciones del backend)
-
-## Funcionalidades del sistema
-
-El proyecto incluye las siguientes funcionalidades:
-
-- Registro e inicio de sesión de usuarios.
-- Autenticación mediante JWT.
-- Control de acceso para clientes y administradores.
-- Creación, consulta y eliminación de citas.
-- Visualización y administración de productos.
-- Carrito de compras y registro de órdenes.
-- Solicitudes de membresías Basic, Gold y Premium.
-- Formulario de contacto.
-- Galería e información general de la barbería.
-
-## Estructura del proyecto
-
-El código fuente está organizado en cuatro carpetas principales:
-
-- `backend/`: servidor, rutas, modelos, autenticación y conexión con la base de datos.
-- `html/`: páginas web y JavaScript del frontend.
-- `css/`: hoja de estilos.
-- `imagen/`: recursos gráficos utilizados en la aplicación.
-
-## Instalación y ejecución
-
-### Acceso a la aplicación publicada
-
-Astro Barbería está disponible en:
-
-https://astro-barberia.netlify.app
-
-La aplicación utiliza Netlify para publicar el frontend y ejecutar el backend mediante Netlify Functions. MongoDB Atlas se utiliza como base de datos.
-
-### Instalación local
-
-**1. Clonar el repositorio**
-
-```bash
-git clone https://github.com/isamarymldnd-ship-it/Full-stack.git
+```text
+Navegador
+   |
+   v
+Netlify (frontend)
+   | /api/*
+   v
+Tailscale Funnel (HTTPS)
+   |
+   v
+Express en una computadora local (puerto 3000)
+   |
+   v
+MongoDB Atlas
 ```
 
-**2. Acceder al proyecto**
+**Importante:** Netlify no mantiene por sí solo el servidor Express en funcionamiento en esta configuración. La API pública depende de que el equipo local, Node.js, Tailscale y la red estén disponibles. Una publicación del frontend no prueba que los cambios recientes ya estén desplegados.
 
-```bash
-cd Full-stack
+## Funciones
+
+- Registro, inicio/cierre de sesión y acceso a Mi Perfil.
+- JWT, control de roles y doble factor para administradores.
+- Citas: crear, consultar, reprogramar y cancelar; sucursales Fajardo, Ponce y Mayagüez.
+- Membresías Basic ($15), Pro ($30) y Premium ($50), con solicitudes pendientes y revisión administrativa.
+- Tienda, carrito, órdenes y control de inventario en el servidor. La tienda no muestra cantidades exactas de stock.
+- Stripe Checkout en prueba, recepción de los eventos `checkout.session.completed` y `checkout.session.expired`.
+- Contacto, galería y páginas informativas.
+
+## Carpetas principales
+
+```text
+backend/             API, modelos, autenticación y pagos
+html/                páginas y JavaScript del cliente
+css/                 estilos
+imagen/              recursos visuales
+netlify.toml         configuración de publicación y redirecciones
+README.md            información general
 ```
 
-**3. Instalar las dependencias**
+La documentación académica se conserva **fuera** de la carpeta del proyecto, en `Astro_Documentacion_Final`.
 
-```bash
-npm install
+## Instalación local
+
+Desde la raíz del repositorio:
+
+```powershell
 cd backend
-npm install
+npm ci
 ```
 
-**4. Configurar las variables de entorno**
-
-Crear un archivo `.env` dentro de la carpeta `backend` con las siguientes variables:
+Crea `backend/.env` con los valores autorizados para tu entorno. Variables utilizadas en el proyecto:
 
 ```dotenv
-MONGODB_URI=tu_cadena_de_conexion
-JWT_SECRET=tu_clave_secreta
 PORT=3000
+MONGODB_URI=
+MONGODB_DB_NAME=
+JWT_SECRET=
+TOTP_ENCRYPTION_KEY=
+TURNSTILE_ENABLED=
+TURNSTILE_SECRET_KEY=
+TURNSTILE_ALLOWED_HOSTNAMES=
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
 ```
 
-Las credenciales reales no se incluyen en GitHub por razones de seguridad.
+**No copies secretos reales al repositorio.** Luego:
 
-**5. Ejecutar el backend localmente**
-
-Desde la carpeta `backend`:
-
-```bash
+```powershell
 npm start
 ```
 
-**6. Ejecutar la aplicación completa**
+Abre `http://localhost:3000/html/Home.html` y verifica `http://localhost:3000/api/test`.
 
-Para reproducir el entorno de Netlify y utilizar las rutas `/api`, regresar a la carpeta principal y ejecutar:
+## API destacada
 
-```bash
-npx netlify dev
-```
+| Ruta | Uso |
+|---|---|
+| `GET /api/test` | Verificación del servidor |
+| `POST /api/auth/register` y `POST /api/auth/login` | Autenticación |
+| `/api/citas` | Gestión de citas bajo JWT |
+| `GET /api/productos` | Catálogo |
+| `/api/ordenes` | Gestión de órdenes protegidas |
+| `POST /api/auth/cuenta/membresia` | Solicitud vinculada al usuario autenticado |
+| `POST /api/membresias` | Ruta anterior deshabilitada (410 para sesión válida) |
+| `/api/membresias/admin/*` | Revisión administrativa |
+| `POST /api/pagos/checkout/:id` | Iniciar Stripe Checkout |
+| `POST /api/pagos/webhook` | Eventos Stripe firmados |
 
-La terminal mostrará la dirección local donde estará disponible la aplicación.
-
-**Nota:** Para utilizar la base de datos, MongoDB Atlas debe permitir la conexión desde el entorno correspondiente. El repositorio es privado y requiere autorización para clonarlo.
+La ruta vinculada almacena `usuario` como ObjectId en la colección nativa. El script de cierre comprueba y, si coincide con el código esperado, alinea el modelo Mongoose con este campo y maneja conflictos `E11000` con HTTP 409. MongoDB Atlas cuenta con el índice único parcial `usuario_membresia_vigente_unica`, creado manualmente para bloquear dos documentos pendientes o activos para un mismo ObjectId. No se crea automáticamente al clonar el proyecto.
 
 ## Pruebas realizadas
 
-Durante el desarrollo se realizaron pruebas para comprobar el funcionamiento de la aplicación, incluyendo:
+- Registro/login (6/6), citas (7/7) y carrito/tienda (9/9) en las pruebas informadas.
+- JWT sin token, JWT falso y panel de administración sin sesión: HTTP 401.
+- `/api/test` accesible desde localhost, Tailscale Funnel y Netlify en las verificaciones efectuadas.
+- Las rutas HTML de Home, Membresías y Sign In respondieron HTTP 200.
+- Pago de prueba y recepción de webhook local con actualización de orden e inventario.
+- Solicitudes a `/api/pagos/webhook` sin firma: HTTP 400 en los tres accesos.
+- Stripe Dashboard: endpoint público habilitado para los eventos de Checkout en **modo prueba**.
+- Índice único parcial de membresías confirmado. Dos registros de prueba sin usuario fueron respaldados y eliminados.
+- `node --check` ejecutado sin errores en los archivos principales revisados.
 
-- Conexión del servidor con MongoDB Atlas.
-- Registro e inicio de sesión.
-- Validación de autenticación y permisos.
-- Operaciones relacionadas con citas, productos y órdenes.
-- Registro de solicitudes de membresías.
-- Almacenamiento de mensajes de contacto.
-- Validación de los archivos HTML y CSS mediante W3C.
+## Pendientes y limitaciones
 
-Las pruebas permitieron identificar y corregir errores durante el proceso de implementación.
+- No hay confirmación aportada de **entrega firmada HTTP 200 desde el webhook público de Stripe Dashboard**. El rechazo HTTP 400 de solicitudes sin firma no demuestra esa entrega.
+- La prueba final del formulario de membresía autenticado, reflejada simultáneamente en Mi Perfil y el panel admin, debe comprobarse o documentarse como pendiente.
+- Los cambios locales deben revisarse y subirse a GitHub antes de afirmar que están publicados. El push puede activar un deploy de Netlify, sujeto a créditos.
+- Una membresía con estado `activa` y fecha vencida puede seguir ocupando el índice único hasta que cambie de estado. El script de cierre intenta aplicar manejo HTTP 409 para el error `E11000`; la expiración de membresías sigue siendo una limitación.
+- Se necesita alojamiento independiente y una auditoría más amplia antes de una operación comercial permanente.
 
-## Conclusión
+## Entrega
 
-El desarrollo de Astro Barbería permitió integrar los conocimientos adquiridos sobre programación web, manejo de bases de datos, autenticación y desarrollo de API REST.
+Los documentos actualizados (`Informe Final`, `Manual de Usuario`, `Documentación Técnica` y `Pruebas y Checklist`) se entregan por separado. La carpeta de código no debe contener `.env`, `node_modules` ni respaldos de MongoDB.
 
-El proyecto representa una aplicación práctica de las tecnologías Full Stack y demuestra la comunicación entre una interfaz web, un servidor y una base de datos.
+## Cierre de entrega
 
-## Información del proyecto
-
-**Institución:** Universidad Interamericana de Puerto Rico
-
-**Curso:** Desarrollo Full Stack
-
-**Proyecto:** Astro Barbería
-
-**Tipo:** Proyecto final académico
-
-## Tienda, inventario y pago de demostración
-
-- La tienda consulta el catálogo mediante GET /api/productos y permite reintentar si la consulta falla.
-- El 16 de noviembre de 2026 se verificaron 30 unidades de Feather Razor, Wax Bowl y Tijeras de barbero en MongoDB Atlas.
-- Probar pago usa el total del carrito en una simulación sin cargos. Enviar orden registra el pedido mediante la API.
-- Para probar en Windows, entra a backend, ejecuta `npm start` y abre `/html/tienda.html` en el puerto que indique la terminal.
-- Valida los archivos fuente con el [Nu HTML Checker de W3C](https://validator.w3.org/nu/).
+El script `00_FINALIZAR_ASTRO.ps1` deja una copia de código y documentos en una carpeta hermana de `Full stack`, genera un reporte y prepara un ZIP sin `.env`, `.git` ni `node_modules`. La publicación GitHub/Netlify es opcional y requiere confirmación. Para el video, usar el entorno local con backend y MongoDB activos y no exhibir credenciales ni códigos de segundo factor.

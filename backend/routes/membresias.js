@@ -21,47 +21,69 @@ const precios = {
 // POST /api/membresias
 // ======================================
 
-router.post("/", async (req, res) => {
+router.post("/", protegerRuta, (req, res) => {
+    return res.status(410).json({
+        mensaje: "Utiliza /api/auth/cuenta/membresia para registrar solicitudes."
+    });
+});
+
+// ======================================
+// ADMINISTRADOR: SOLICITUDES PENDIENTES
+// GET /api/membresias/admin/pendientes
+// ======================================
+router.get("/admin/pendientes", protegerRuta, soloAdmin, async (req, res) => {
     try {
-        const { nombre, telefono, plan } = req.body;
+        const solicitudes = await mongoose.connection.db.collection("membresias")
+            .find(
+                { estado: "pendiente", usuario: { $type: "objectId" } },
+                { projection: { usuario: 1, nombre: 1, telefono: 1, plan: 1, precio: 1, estado: 1, createdAt: 1 } }
+            )
+            .sort({ createdAt: 1 })
+            .limit(100)
+            .toArray();
 
-        if (
-            typeof nombre !== "string" ||
-            !nombre.trim() ||
-            typeof telefono !== "string" ||
-            !telefono.trim() ||
-            typeof plan !== "string"
-        ) {
-            return res.status(400).json({
-                mensaje: "Nombre, teléfono y plan son obligatorios."
-            });
-        }
-
-        if (!Object.hasOwn(precios, plan)) {
-            return res.status(400).json({
-                mensaje: "Selecciona un plan válido."
-            });
-        }
-
-        const membresia = await Membresia.create({
-            nombre: nombre.trim(),
-            telefono: telefono.trim(),
-            plan,
-            precio: precios[plan],
-            estado: "pendiente"
-        });
-
-        return res.status(201).json({
-            mensaje: "Solicitud de membresía registrada correctamente.",
-            membresia
-        });
-
+        res.set("Cache-Control", "no-store");
+        return res.status(200).json({ solicitudes });
     } catch (error) {
-        console.error("Error al registrar membresía:", error);
+        console.error("Error consultando solicitudes:", error);
+        return res.status(500).json({ mensaje: "No se pudieron consultar las solicitudes." });
+    }
+});
 
-        return res.status(500).json({
-            mensaje: "Error al registrar la membresía."
+// ======================================
+// ADMINISTRADOR: APROBAR O RECHAZAR
+// PATCH /api/membresias/admin/:id/estado
+// ======================================
+router.patch("/admin/:id/estado", protegerRuta, soloAdmin, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { accion } = req.body || {};
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({ mensaje: "ID de solicitud inválido." });
+        }
+        if (accion !== "aprobar" && accion !== "rechazar") {
+            return res.status(400).json({ mensaje: "Acción inválida." });
+        }
+        const nuevoEstado = accion === "aprobar" ? "activa" : "rechazada";
+        const ahora = new Date();
+        const resultado = await mongoose.connection.db.collection("membresias").findOneAndUpdate(
+            { _id: new mongoose.Types.ObjectId(id), estado: "pendiente", usuario: { $type: "objectId" } },
+            { $set: { estado: nuevoEstado, updatedAt: ahora, revisadoPor: new mongoose.Types.ObjectId(String(req.usuario._id)), revisadoAt: ahora } },
+            { returnDocument: "after", projection: { usuario: 1, plan: 1, estado: 1, updatedAt: 1 } }
+        );
+        // Mongoose/MongoDB driver actuales devuelven directamente el documento.
+        const actualizada = resultado?.value || resultado;
+        if (!actualizada || !actualizada._id) {
+            return res.status(409).json({ mensaje: "La solicitud ya fue procesada o no existe." });
+        }
+        res.set("Cache-Control", "no-store");
+        return res.status(200).json({
+            mensaje: accion === "aprobar" ? "Membresía aprobada." : "Solicitud rechazada.",
+            membresia: actualizada
         });
+    } catch (error) {
+        console.error("Error procesando solicitud:", error);
+        return res.status(500).json({ mensaje: "No se pudo procesar la solicitud." });
     }
 });
 

@@ -718,6 +718,13 @@ if (formMembresia) {
         async function(event) {
             event.preventDefault();
 
+            const token = obtenerToken();
+
+            if (!token) {
+                alert("Debes iniciar sesion para solicitar una membresia.");
+                return;
+            }
+
             const nombre = document
                 .getElementById("memNombre")
                 .value.trim();
@@ -749,12 +756,13 @@ if (formMembresia) {
 
             try {
                 const respuesta = await fetch(
-                    `${API_URL}/membresias`,
+                    `${API_URL}/auth/cuenta/membresia`,
                     {
                         method: "POST",
                         headers: {
                             "Content-Type":
-                                "application/json"
+                                "application/json",
+                            Authorization: `Bearer ${token}`
                         },
                         body: JSON.stringify({
                             nombre,
@@ -1033,18 +1041,28 @@ async function enviarOrden() {
             respuesta
         );
 
-        alert(
-            `Orden enviada correctamente. Total: $${Number(
-                resultado.orden.total
-            ).toFixed(2)}`
+        const respuestaPago = await fetch(
+            `${API_URL}/pagos/checkout/${resultado.orden._id}`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
         );
+
+        const checkout = await leerRespuesta(respuestaPago);
+
+        if (!checkout.url) {
+            throw new Error("Stripe no devolvio una pagina de pago.");
+        }
 
         campoCliente.value = "";
         campoTelefono.value = "";
 
         vaciarCarrito();
 
-        await cargarProductosTienda();
+        window.location.assign(checkout.url);
 
     } catch (error) {
         console.error(

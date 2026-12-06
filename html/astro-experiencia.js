@@ -27,17 +27,19 @@
 
         .astro-popover {
             width: min(100%,450px);
-            border: 1px solid #5e34aa;
-            background: #17121f;
+            border: 1px solid #2563eb;
+            background: #111827;
             border-radius: 18px;
             padding: 28px;
-            color: #f7f3ff;
+            color: #f8fafc;
             box-shadow: 0 24px 75px #000a;
-            font-family: inherit;
+            font-family: "Barlow", Arial, sans-serif;
         }
 
         .astro-popover h2 {
-            color: #d9c0ff;
+            font-family: "Barlow Condensed", Arial, sans-serif;
+            font-weight: 700;
+            color: #93c5fd;
             margin: 0 0 12px;
             font-size: 1.55rem;
         }
@@ -59,8 +61,8 @@
             float: right;
             background: linear-gradient(
                 120deg,
-                #777dfb,
-                #6800ed
+                #60a5fa,
+                #0077ff
             );
             color: white;
             border: 0;
@@ -80,9 +82,9 @@
         .astro-estado-plan {
             margin: 16px 0;
             padding: 14px 18px;
-            background: #20172e;
-            color: #e9d7ff;
-            border: 1px solid #7956b8;
+            background: #172033;
+            color: #dbeafe;
+            border: 1px solid #3b82f6;
             border-radius: 12px;
             line-height: 1.55;
         }

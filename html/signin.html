@@ -196,6 +196,17 @@
     );
   </script>
 
+<style id="astro-signin-fondo">
+.signin-page .signin-image,
+.signin-image {
+    background-image:
+        linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18)),
+        url("../imagen/astro_signin_azul.jpg?v=2") !important;
+    background-position: center !important;
+    background-size: cover !important;
+    background-repeat: no-repeat !important;
+}
+</style>
 </head>
 
 <body>
@@ -649,23 +660,7 @@ const API_AUTH = "/api/auth";
 const SITE_KEY_PUBLICA =
   "0x4AAAAAAFtf3S01Of2NYgVG";
 
-// CLAVE DE PRUEBA PARA LOCALHOST
-
-const SITE_KEY_PRUEBA =
-  "1x00000000000000000000AA";
-
-// DETECTAR LOCALHOST
-
-const ES_LOCAL = [
-  "localhost",
-  "127.0.0.1"
-].includes(window.location.hostname);
-
-// SELECCIONAR CLAVE AUTOMÁTICAMENTE
-
-const SITE_KEY = ES_LOCAL
-  ? SITE_KEY_PRUEBA
-  : SITE_KEY_PUBLICA;
+const SITE_KEY = SITE_KEY_PUBLICA;
 
 // ======================================
 // VARIABLES

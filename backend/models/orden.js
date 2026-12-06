@@ -62,6 +62,17 @@ const ordenSchema = new mongoose.Schema(
             min: 0
         },
 
+        estadoPago: {
+            type: String,
+            enum: ["pendiente", "pagado", "fallido"],
+            default: "pendiente"
+        },
+
+        stripeSessionId: {
+            type: String,
+            default: null
+        },
+
         estado: {
             type: String,
             enum: [
