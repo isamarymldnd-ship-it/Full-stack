@@ -1,140 +1,103 @@
 # Astro Barbería
 
-Proyecto académico de Desarrollo Full Stack — Universidad Interamericana de Puerto Rico, Recinto de Fajardo.
+**Proyecto final de Desarrollo Full Stack**
+
+Universidad Interamericana de Puerto Rico, Recinto de Fajardo
 
 **Estudiante:** Isamary Maldonado
+
 **Profesora:** Milagros Donato
-**Entrega:** 5 de diciembre de 2026
-**Sitio:** https://astro-barberia.netlify.app
 
-## Descripción
+**Año:** 2026
 
-Astro Barbería integra cuentas de clientes, citas, membresías, catálogo de productos, carrito, órdenes y pagos de prueba. El sistema usa HTML, CSS y JavaScript para el frontend; Node.js y Express para la API REST; y MongoDB Atlas para la persistencia.
+**Página web:** https://astro-barberia.netlify.app
 
-## Tecnologías
+**Código:** https://github.com/isamarymldnd-ship-it/Full-stack
 
-- **Frontend:** HTML5, CSS3, JavaScript, Fetch API y JSON.
-- **Backend:** Node.js, Express, Mongoose, JWT, bcryptjs y dotenv.
-- **Protección:** roles de cliente/administrador, Cloudflare Turnstile y TOTP mediante Google Authenticator para administradores.
-- **Pagos:** Stripe Checkout y webhooks **en modo sandbox**.
-- **Publicación:** Netlify, GitHub y Tailscale Funnel.
+## Sobre el proyecto
 
-## Arquitectura real comprobada
+Astro Barbería es una página web que desarrollé para reunir los servicios de una barbería en un solo lugar. La idea fue que el cliente pudiera ver los servicios, sacar una cita, solicitar una membresía y comprar productos sin tener que hacer todo por separado.
 
-```text
-Navegador
-   |
-   v
-Netlify (frontend)
-   | /api/*
-   v
-Tailscale Funnel (HTTPS)
-   |
-   v
-Express en una computadora local (puerto 3000)
-   |
-   v
-MongoDB Atlas
-```
+Para realizarlo trabajé la parte visual con HTML, CSS y JavaScript. Después conecté los formularios con un servidor hecho en Node.js y Express, y utilicé MongoDB Atlas para guardar la información. También incluí funciones para los administradores.
 
-**Importante:** Netlify no mantiene por sí solo el servidor Express en funcionamiento en esta configuración. La API pública depende de que el equipo local, Node.js, Tailscale y la red estén disponibles. Una publicación del frontend no prueba que los cambios recientes ya estén desplegados.
+## Funciones principales
 
-## Funciones
+- Crear una cuenta, iniciar sesión y consultar Mi Perfil.
+- Reservar y cancelar citas en las sucursales de Fajardo, Ponce y Mayagüez.
+- Solicitar las membresías Basic ($15), Pro ($30) y Premium ($50).
+- Revisar y aprobar o rechazar membresías desde una cuenta de administrador.
+- Ver productos, añadirlos al carrito y registrar órdenes.
+- Controlar el inventario desde el servidor.
+- Probar pagos con Stripe Checkout, sin utilizar dinero real.
+- Consultar la galería y enviar mensajes de contacto.
 
-- Registro, inicio/cierre de sesión y acceso a Mi Perfil.
-- JWT, control de roles y doble factor para administradores.
-- Citas: crear, consultar, reprogramar y cancelar; sucursales Fajardo, Ponce y Mayagüez.
-- Membresías Basic ($15), Pro ($30) y Premium ($50), con solicitudes pendientes y revisión administrativa.
-- Tienda, carrito, órdenes y control de inventario en el servidor. La tienda no muestra cantidades exactas de stock.
-- Stripe Checkout en prueba, recepción de los eventos `checkout.session.completed` y `checkout.session.expired`.
-- Contacto, galería y páginas informativas.
+Las cuentas están protegidas con JWT y contraseñas protegidas con bcryptjs. Para los administradores también se configuró la verificación en dos pasos con Google Authenticator.
 
-## Carpetas principales
+## Tecnologías que utilicé
+
+| Parte del proyecto | Tecnologías |
+|---|---|
+| Página web | HTML5, CSS3 y JavaScript |
+| Servidor | Node.js y Express |
+| Base de datos | MongoDB Atlas y Mongoose |
+| Inicio de sesión | JWT, bcryptjs y Google Authenticator |
+| Pagos de prueba | Stripe Checkout y webhooks |
+| Publicación | GitHub, Netlify y Tailscale Funnel |
+| Protección adicional | Cloudflare Turnstile |
+
+## Cómo funciona
+
+La página está publicada en Netlify. Cuando una persona inicia sesión, reserva una cita o hace un pedido, el navegador envía la solicitud a la API. Esas solicitudes pasan por Tailscale Funnel hasta llegar al servidor Express, que trabaja con MongoDB Atlas.
 
 ```text
-backend/             API, modelos, autenticación y pagos
-html/                páginas y JavaScript del cliente
-css/                 estilos
-imagen/              recursos visuales
-netlify.toml         configuración de publicación y redirecciones
-README.md            información general
+Navegador → Netlify → Tailscale Funnel → Express → MongoDB Atlas
 ```
 
-La documentación académica se conserva **fuera** de la carpeta del proyecto, en `Astro_Documentacion_Final`.
+En esta versión, el backend funciona desde una computadora local. Por eso, para que la API pública responda, la computadora debe estar encendida y tener funcionando Node.js, Tailscale y la conexión a internet. Netlify publica la página, pero no ejecuta este backend mediante Netlify Functions.
 
-## Instalación local
+## Organización de archivos
 
-Desde la raíz del repositorio:
+```text
+backend/       Servidor, rutas, modelos y conexión a MongoDB
+html/          Páginas y JavaScript del sitio
+css/           Estilos de la página
+imagen/        Imágenes utilizadas en el proyecto
+netlify.toml   Configuración y redirección de la API
+README.md      Información general del proyecto
+```
+
+La documentación académica está guardada aparte, en la carpeta `Astro_Documentacion_Final`.
+
+## Cómo ejecutarlo en la computadora
+
+Primero hay que tener Node.js instalado y configurar las credenciales del proyecto en `backend/.env`. Ese archivo contiene datos privados de conexión, autenticación y servicios externos, por lo que **no debe subirse a GitHub**.
+
+Desde la carpeta principal del proyecto, se puede iniciar el servidor con PowerShell:
 
 ```powershell
 cd backend
 npm ci
-```
-
-Crea `backend/.env` con los valores autorizados para tu entorno. Variables utilizadas en el proyecto:
-
-```dotenv
-PORT=3000
-MONGODB_URI=
-MONGODB_DB_NAME=
-JWT_SECRET=
-TOTP_ENCRYPTION_KEY=
-TURNSTILE_ENABLED=
-TURNSTILE_SECRET_KEY=
-TURNSTILE_ALLOWED_HOSTNAMES=
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=
-```
-
-**No copies secretos reales al repositorio.** Luego:
-
-```powershell
 npm start
 ```
 
-Abre `http://localhost:3000/html/Home.html` y verifica `http://localhost:3000/api/test`.
+Después se abre la página en:
 
-## API destacada
+`http://localhost:3000/html/Home.html`
 
-| Ruta | Uso |
-|---|---|
-| `GET /api/test` | Verificación del servidor |
-| `POST /api/auth/register` y `POST /api/auth/login` | Autenticación |
-| `/api/citas` | Gestión de citas bajo JWT |
-| `GET /api/productos` | Catálogo |
-| `/api/ordenes` | Gestión de órdenes protegidas |
-| `POST /api/auth/cuenta/membresia` | Solicitud vinculada al usuario autenticado |
-| `POST /api/membresias` | Ruta anterior deshabilitada (410 para sesión válida) |
-| `/api/membresias/admin/*` | Revisión administrativa |
-| `POST /api/pagos/checkout/:id` | Iniciar Stripe Checkout |
-| `POST /api/pagos/webhook` | Eventos Stripe firmados |
+Para revisar si el backend está funcionando:
 
-La ruta vinculada almacena `usuario` como ObjectId en la colección nativa. El script de cierre comprueba y, si coincide con el código esperado, alinea el modelo Mongoose con este campo y maneja conflictos `E11000` con HTTP 409. MongoDB Atlas cuenta con el índice único parcial `usuario_membresia_vigente_unica`, creado manualmente para bloquear dos documentos pendientes o activos para un mismo ObjectId. No se crea automáticamente al clonar el proyecto.
+`http://localhost:3000/api/test`
+
+Si todo está bien, debe responder `Backend funcionando correctamente`.
 
 ## Pruebas realizadas
 
-- Registro/login (6/6), citas (7/7) y carrito/tienda (9/9) en las pruebas informadas.
-- JWT sin token, JWT falso y panel de administración sin sesión: HTTP 401.
-- `/api/test` accesible desde localhost, Tailscale Funnel y Netlify en las verificaciones efectuadas.
-- Las rutas HTML de Home, Membresías y Sign In respondieron HTTP 200.
-- Pago de prueba y recepción de webhook local con actualización de orden e inventario.
-- Solicitudes a `/api/pagos/webhook` sin firma: HTTP 400 en los tres accesos.
-- Stripe Dashboard: endpoint público habilitado para los eventos de Checkout en **modo prueba**.
-- Índice único parcial de membresías confirmado. Dos registros de prueba sin usuario fueron respaldados y eliminados.
-- `node --check` ejecutado sin errores en los archivos principales revisados.
+Durante el desarrollo probé el registro y el inicio de sesión, las citas, las solicitudes de membresías, el carrito y las órdenes. También revisé las restricciones de acceso para clientes y administradores y la conexión con MongoDB Atlas.
 
-## Pendientes y limitaciones
+En las últimas comprobaciones, la ruta `/api/test` respondió correctamente desde la computadora local, Tailscale Funnel y el dominio de Netlify. El código quedó sincronizado en la rama `main` de GitHub.
 
-- No hay confirmación aportada de **entrega firmada HTTP 200 desde el webhook público de Stripe Dashboard**. El rechazo HTTP 400 de solicitudes sin firma no demuestra esa entrega.
-- La prueba final del formulario de membresía autenticado, reflejada simultáneamente en Mi Perfil y el panel admin, debe comprobarse o documentarse como pendiente.
-- Los cambios locales deben revisarse y subirse a GitHub antes de afirmar que están publicados. El push puede activar un deploy de Netlify, sujeto a créditos.
-- Una membresía con estado `activa` y fecha vencida puede seguir ocupando el índice único hasta que cambie de estado. El script de cierre intenta aplicar manejo HTTP 409 para el error `E11000`; la expiración de membresías sigue siendo una limitación.
-- Se necesita alojamiento independiente y una auditoría más amplia antes de una operación comercial permanente.
+Stripe se utiliza en **modo de prueba**. Se comprobaron pagos y cambios de inventario en el entorno local, pero no quedó confirmada una entrega firmada del webhook desde Stripe Dashboard al servidor público. La comprobación final de una membresía desde el formulario hasta Mi Perfil y el panel de administración también se deja identificada como pendiente.
 
-## Entrega
+## Para la entrega
 
-Los documentos actualizados (`Informe Final`, `Manual de Usuario`, `Documentación Técnica` y `Pruebas y Checklist`) se entregan por separado. La carpeta de código no debe contener `.env`, `node_modules` ni respaldos de MongoDB.
-
-## Cierre de entrega
-
-El script `00_FINALIZAR_ASTRO.ps1` deja una copia de código y documentos en una carpeta hermana de `Full stack`, genera un reporte y prepara un ZIP sin `.env`, `.git` ni `node_modules`. La publicación GitHub/Netlify es opcional y requiere confirmación. Para el video, usar el entorno local con backend y MongoDB activos y no exhibir credenciales ni códigos de segundo factor.
+El proyecto se acompaña de un informe final, manual de usuario, documentación técnica, registro de pruebas y video de demostración. Los archivos de código no incluyen contraseñas, el archivo `.env` ni las carpetas de dependencias.
